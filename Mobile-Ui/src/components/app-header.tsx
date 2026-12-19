@@ -1,0 +1,50 @@
+import { Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+
+import { IconButton, Label } from '@/components/ui/primitives';
+import { useSessionStore } from '@/store/session-store';
+import { useAppStore } from '@/store/app-store';
+import { useTheme } from '@/theme/ThemeProvider';
+import { spacing } from '@/theme/tokens';
+
+export function BrowseHeader({ title, badge }: { title: string; badge?: string }) {
+  const { colors, fonts } = useTheme();
+  const status = useSessionStore((s) => s.status);
+  const unread = useAppStore((s) => s.notifications.some((item) => !item.read));
+
+  return (
+    <View style={{ gap: spacing.md, paddingBottom: spacing.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 22, color: colors.onSurface }}>{title}</Text>
+          {badge ? <Label>{badge}</Label> : null}
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          {status === 'signedIn' ? (
+            <IconButton label="Notifications" onPress={() => router.push('/notifications')}>
+              <Ionicons name="notifications-outline" size={22} color={colors.onSurface} />
+              {unread ? (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: 12,
+                    right: 12,
+                    width: 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: colors.primary,
+                  }}
+                />
+              ) : null}
+            </IconButton>
+          ) : (
+            <Pressable onPress={() => router.push('/(auth)/login')} style={{ minHeight: spacing.touch, justifyContent: 'center' }}>
+              <Label style={{ color: colors.primary }}>Sign in</Label>
+            </Pressable>
+          )}
+        </View>
+      </View>
+    </View>
+  );
+}
