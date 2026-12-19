@@ -37,7 +37,8 @@
       ],
       "expo-secure-store",
       "expo-sharing",
-      "expo-document-picker"
+      "expo-document-picker",
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,
