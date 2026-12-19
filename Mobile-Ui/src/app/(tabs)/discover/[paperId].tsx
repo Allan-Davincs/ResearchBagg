@@ -1,20 +1,26 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useProtectedAction } from '@/components/guest-gate';
+import {
+  LinkedInActionBar,
+  LinkedInComment,
+  LinkedInCommentComposer,
+} from '@/components/paper-engagement';
 import { Avatar } from '@/components/ui/badges';
 import { AppSheet } from '@/components/ui/sheet';
-import { Body, Button, Card, Chip, EmptyState, IconButton, Label, Screen, Stat, Title } from '@/components/ui/primitives';
+import { Body, Button, Chip, EmptyState, IconButton, Label, Screen, Title } from '@/components/ui/primitives';
 import { useAppStore } from '@/store/app-store';
 import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
+import type { CommentItem } from '@/types/models';
 
 export default function ResearchDetailScreen() {
-  const { paperId, comments } = useLocalSearchParams<{ paperId: string; comments?: string }>();
-  const { colors, fonts } = useTheme();
+  const { paperId } = useLocalSearchParams<{ paperId: string; comments?: string }>();
+  const { colors } = useTheme();
   const paper = useAppStore((s) => s.papers.find((item) => item.id === paperId));
   const commentsAll = useAppStore((s) => s.comments);
   const commentItems = useMemo(
@@ -27,10 +33,14 @@ export default function ResearchDetailScreen() {
   const likeComment = useAppStore((s) => s.likeComment);
   const reportContent = useAppStore((s) => s.reportContent);
   const user = useSessionStore((s) => s.user);
+  const status = useSessionStore((s) => s.status);
   const protect = useProtectedAction();
-  const [commentsOpen, setCommentsOpen] = useState(comments === '1');
   const [reportOpen, setReportOpen] = useState(false);
   const [draft, setDraft] = useState('');
+  const [replyTo, setReplyTo] = useState<CommentItem | null>(null);
+
+  const roots = commentItems.filter((item) => !item.parentId);
+  const repliesFor = (id: string) => commentItems.filter((item) => item.parentId === id);
 
   if (!paper) {
     return (
@@ -40,117 +50,147 @@ export default function ResearchDetailScreen() {
     );
   }
 
+  const postComment = () => {
+    protect({ type: 'comment', targetId: paper.id, returnTo: `/discover/${paper.id}?comments=1` }, () => {
+      if (!draft.trim() || !user) return;
+      addComment(
+        paper.id,
+        draft.trim(),
+        user.name,
+        user.university,
+        user.initials,
+        replyTo ? replyTo.parentId ?? replyTo.id : undefined,
+      );
+      setDraft('');
+      setReplyTo(null);
+    });
+  };
+
   return (
     <Screen padded={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.sm }}>
         <IconButton label="Back" onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={20} color={colors.onSurface} />
         </IconButton>
-        <View style={{ flexDirection: 'row' }}>
-          <IconButton
-            label="Save"
-            onPress={() =>
-              protect({ type: 'save', targetId: paper.id, returnTo: `/discover/${paper.id}` }, () =>
-                toggleSavePaper(paper.id),
-              )
-            }>
-            <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={20} color={colors.onSurface} />
-          </IconButton>
-        </View>
-      </View>
-      <ScrollView contentContainerStyle={{ padding: spacing.page, gap: spacing.lg, paddingBottom: 48 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Chip label={paper.field} />
-          <Label>Published {paper.publishedAt}</Label>
-        </View>
-        <Title size="lg">{paper.title}</Title>
-        <Pressable onPress={() => router.push(`/authors/${paper.authors[0]?.id}`)}>
-          <Card>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-              <Avatar initials={paper.authors[0]?.initials ?? 'RB'} size={40} />
-              <View style={{ flex: 1 }}>
-                <Body>{paper.authors.map((author) => author.name).join(', ')}</Body>
-                <Body muted>{paper.authors[0]?.university} · View author profile</Body>
-              </View>
-            </View>
-          </Card>
-        </Pressable>
-        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          {[
-            ['Views', paper.views],
-            ['Saves', paper.saves],
-            ['Comments', paper.comments],
-          ].map(([label, value]) => (
-            <Card key={String(label)} style={{ flex: 1, alignItems: 'center', padding: 16 }}>
-              <Stat value={value} label={String(label)} />
-            </Card>
-          ))}
-        </View>
-        <Label>Abstract</Label>
-        <Body muted>{paper.abstract}</Body>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-          {paper.tags.map((tag) => (
-            <Chip key={tag} label={tag} />
-          ))}
-        </View>
-        <Button label="Read in app" onPress={() => router.push(`/pdf/${paper.id}`)} />
-        <Button
-          label="Download PDF"
-          variant="secondary"
-          onPress={() =>
-            protect({ type: 'download', targetId: paper.id, returnTo: `/discover/${paper.id}` }, () => {
-              router.push(`/pdf/${paper.id}`);
-            })
-          }
-        />
-        <Button label="Comments" variant="secondary" onPress={() => setCommentsOpen(true)} />
-        <Button
+        <IconButton
           label="Report"
-          variant="ghost"
           onPress={() =>
             protect({ type: 'report', targetId: paper.id, returnTo: `/discover/${paper.id}` }, () => setReportOpen(true))
-          }
-        />
-      </ScrollView>
-
-      <AppSheet visible={commentsOpen} title={`Comments · ${commentItems.length}`} onClose={() => setCommentsOpen(false)}>
-        {commentItems.map((item) => (
-          <View key={item.id} style={{ gap: 6, paddingLeft: item.parentId ? 16 : 0 }}>
-            <Body>
-              {item.author} · {item.university}
-            </Body>
-            <Body muted>{item.body}</Body>
-            <Pressable onPress={() => likeComment(item.id)}>
-              <Label>{item.likes} likes</Label>
-            </Pressable>
+          }>
+          <Ionicons name="flag-outline" size={20} color={colors.onSurface} />
+        </IconButton>
+      </View>
+      <ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
+        <View style={{ paddingHorizontal: spacing.page, gap: spacing.md, paddingBottom: spacing.md }}>
+          <Pressable onPress={() => router.push(`/authors/${paper.authors[0]?.id}`)} style={{ flexDirection: 'row', gap: spacing.md }}>
+            <Avatar initials={paper.authors[0]?.initials ?? 'RB'} size={48} />
+            <View style={{ flex: 1 }}>
+              <Body>{paper.authors.map((author) => author.name).join(', ')}</Body>
+              <Body muted>
+                {paper.authors[0]?.university} · {paper.publishedAt}
+              </Body>
+            </View>
+          </Pressable>
+          <Title size="lg">{paper.title}</Title>
+          <Body muted>{paper.abstract}</Body>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            <Chip label={paper.field} />
+            {paper.tags.map((tag) => (
+              <Chip key={tag} label={tag} />
+            ))}
           </View>
-        ))}
-        <TextInput
-          value={draft}
-          onChangeText={setDraft}
-          placeholder="Write a comment"
-          placeholderTextColor={colors.onSurfaceVariant}
-          style={{
-            minHeight: spacing.touch,
-            borderWidth: 1,
-            borderColor: colors.outlineVariant,
-            borderRadius: 12,
-            paddingHorizontal: spacing.md,
-            color: colors.onSurface,
-            fontFamily: fonts.body,
-          }}
+          <Label>
+            {paper.views} views · {paper.saves} saves · {paper.comments} comments
+          </Label>
+        </View>
+
+        <LinkedInActionBar
+          actions={[
+            {
+              key: 'read',
+              label: 'Read',
+              icon: 'book-outline',
+              onPress: () => router.push(`/pdf/${paper.id}`),
+            },
+            {
+              key: 'download',
+              label: 'Download',
+              icon: 'download-outline',
+              onPress: () =>
+                protect({ type: 'download', targetId: paper.id, returnTo: `/discover/${paper.id}` }, () => {
+                  router.push(`/pdf/${paper.id}`);
+                }),
+            },
+            {
+              key: 'comment',
+              label: 'Comment',
+              icon: 'chatbubble-outline',
+              onPress: () => {
+                if (status !== 'signedIn') {
+                  protect({ type: 'comment', targetId: paper.id, returnTo: `/discover/${paper.id}?comments=1` }, () => undefined);
+                }
+              },
+            },
+            {
+              key: 'save',
+              label: saved ? 'Saved' : 'Save',
+              icon: saved ? 'bookmark' : 'bookmark-outline',
+              active: saved,
+              onPress: () =>
+                protect({ type: 'save', targetId: paper.id, returnTo: `/discover/${paper.id}` }, () =>
+                  toggleSavePaper(paper.id),
+                ),
+            },
+          ]}
         />
-        <Button
-          label="Post comment"
-          onPress={() =>
-            protect({ type: 'comment', targetId: paper.id, returnTo: `/discover/${paper.id}?comments=1` }, () => {
-              if (!draft.trim() || !user) return;
-              addComment(paper.id, draft.trim(), user.name, user.university, user.initials);
-              setDraft('');
-            })
-          }
-        />
-      </AppSheet>
+
+        <View style={{ paddingHorizontal: spacing.page, paddingTop: spacing.lg, gap: spacing.lg }}>
+          <Body>Comments</Body>
+          {status === 'signedIn' && user ? (
+            <LinkedInCommentComposer
+              initials={user.initials}
+              value={draft}
+              onChangeText={setDraft}
+              placeholder={replyTo ? `Reply to ${replyTo.author}` : 'Add a comment'}
+              onSubmit={postComment}
+              submitLabel={replyTo ? 'Reply' : 'Comment'}
+            />
+          ) : (
+            <Pressable
+              onPress={() =>
+                protect({ type: 'comment', targetId: paper.id, returnTo: `/discover/${paper.id}?comments=1` }, () => undefined)
+              }
+              style={{
+                minHeight: spacing.touch,
+                borderWidth: 1,
+                borderColor: colors.outlineVariant,
+                borderRadius: 24,
+                justifyContent: 'center',
+                paddingHorizontal: spacing.md,
+              }}>
+              <Body muted>Sign in to add a comment</Body>
+            </Pressable>
+          )}
+          {roots.length === 0 ? <Body muted>No comments yet. Start the discussion.</Body> : null}
+          {roots.map((item) => (
+            <LinkedInComment
+              key={item.id}
+              comment={item}
+              replies={repliesFor(item.id)}
+              onLike={(id) =>
+                protect({ type: 'comment', targetId: paper.id, returnTo: `/discover/${paper.id}?comments=1` }, () =>
+                  likeComment(id),
+                )
+              }
+              onReply={(comment) =>
+                protect({ type: 'comment', targetId: paper.id, returnTo: `/discover/${paper.id}?comments=1` }, () =>
+                  setReplyTo(comment),
+                )
+              }
+            />
+          ))}
+        </View>
+      </ScrollView>
 
       <AppSheet visible={reportOpen} title="Report content" onClose={() => setReportOpen(false)}>
         <Body muted>Anyone signed in can report content. Reported items can be hidden quickly.</Body>

@@ -1,0 +1,403 @@
+import { type ReactNode, useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { Image } from 'expo-image';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { useTheme } from '@/theme/ThemeProvider';
+import { spacing, type } from '@/theme/tokens';
+
+const LIGHT = {
+  background: '#EAF3FB',
+  ink: '#1B2A4A',
+  muted: '#7A8BA3',
+  field: 'rgba(255,255,255,0.62)',
+  fieldBorder: 'rgba(255,255,255,0.92)',
+  tile: 'rgba(255,255,255,0.55)',
+  button: '#2F6FE0',
+  buttonPressed: '#245FCB',
+  orbA: 'rgba(126,182,240,0.55)',
+  orbB: 'rgba(168,208,245,0.7)',
+  orbC: 'rgba(255,255,255,0.55)',
+  check: '#2F6FE0',
+};
+
+const DARK = {
+  background: '#0E1726',
+  ink: '#F4F7FB',
+  muted: '#9AABC2',
+  field: 'rgba(24,38,62,0.78)',
+  fieldBorder: 'rgba(148,176,214,0.28)',
+  tile: 'rgba(28,44,70,0.72)',
+  button: '#4C86F0',
+  buttonPressed: '#3B74DC',
+  orbA: 'rgba(56,112,196,0.42)',
+  orbB: 'rgba(78,132,206,0.28)',
+  orbC: 'rgba(36,58,92,0.7)',
+  check: '#7AABF5',
+};
+
+export function useAuthGlass() {
+  const { scheme } = useTheme();
+  return scheme === 'dark' ? DARK : LIGHT;
+}
+
+export function AuthGlassScreen({ children }: { children: ReactNode }) {
+  const glass = useAuthGlass();
+  const { scheme, setPreference } = useTheme();
+
+  return (
+    <View style={[styles.root, { backgroundColor: glass.background }]}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <View pointerEvents="none" style={styles.orbLayer}>
+        <View style={[styles.orb, styles.orbTopLeft, { backgroundColor: glass.orbA }]} />
+        <View style={[styles.orb, styles.orbTopRight, { backgroundColor: glass.orbB }]} />
+        <View style={[styles.orb, styles.orbMidRight, { backgroundColor: glass.orbC }]} />
+        <View style={[styles.orb, styles.orbBottomLeft, { backgroundColor: glass.orbB }]} />
+      </View>
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <View style={styles.header}>
+          <Pressable
+            accessibilityLabel="Back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/welcome'))}
+            style={styles.iconHit}>
+            <Ionicons name="chevron-back" size={22} color={glass.ink} />
+          </Pressable>
+          <Pressable
+            accessibilityLabel={scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            onPress={() => setPreference(scheme === 'dark' ? 'light' : 'dark')}
+            style={[styles.themeButton, { backgroundColor: glass.tile, borderColor: glass.fieldBorder }]}>
+            <Ionicons name={scheme === 'dark' ? 'sunny-outline' : 'moon-outline'} size={18} color={glass.ink} />
+          </Pressable>
+        </View>
+        <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ScrollView
+            contentContainerStyle={styles.scroll}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}>
+            <View style={[styles.logoTile, { backgroundColor: glass.tile, borderColor: glass.fieldBorder }]}>
+              <Image
+                source={require('../../assets/images/icon.png')}
+                style={{ width: 64, height: 64, borderRadius: 16 }}
+                contentFit="cover"
+                accessibilityLabel="ResearchBag"
+              />
+            </View>
+            {children}
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+export function AuthGlassTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  const glass = useAuthGlass();
+  const { fonts } = useTheme();
+  return (
+    <View style={styles.titleBlock}>
+      <Text style={{ fontFamily: fonts.display, fontSize: type.display, lineHeight: 36, color: glass.ink, textAlign: 'center' }}>
+        {title}
+      </Text>
+      {subtitle ? (
+        <Text style={{ fontFamily: fonts.body, fontSize: type.body, lineHeight: 24, color: glass.muted, textAlign: 'center' }}>
+          {subtitle}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function AuthGlassField({
+  icon,
+  value,
+  onChangeText,
+  placeholder,
+  secureTextEntry,
+  keyboardType,
+  autoCapitalize,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  value: string;
+  onChangeText: (value: string) => void;
+  placeholder: string;
+  secureTextEntry?: boolean;
+  keyboardType?: 'default' | 'email-address';
+  autoCapitalize?: 'none' | 'sentences' | 'words';
+}) {
+  const glass = useAuthGlass();
+  const { fonts } = useTheme();
+  const [hidden, setHidden] = useState(!!secureTextEntry);
+
+  return (
+    <View style={[styles.field, { backgroundColor: glass.field, borderColor: glass.fieldBorder }]}>
+      <Ionicons name={icon} size={20} color={glass.muted} />
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={glass.muted}
+        secureTextEntry={secureTextEntry ? hidden : false}
+        keyboardType={keyboardType}
+        autoCapitalize={autoCapitalize}
+        autoCorrect={false}
+        style={{
+          flex: 1,
+          minHeight: spacing.touch,
+          color: glass.ink,
+          fontFamily: fonts.body,
+          fontSize: type.body,
+        }}
+      />
+      {secureTextEntry ? (
+        <Pressable
+          accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
+          onPress={() => setHidden((value) => !value)}
+          style={styles.eye}>
+          <Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={20} color={glass.muted} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function AuthGlassButton({
+  label,
+  onPress,
+  disabled,
+}: {
+  label: string;
+  onPress?: () => void;
+  disabled?: boolean;
+}) {
+  const glass = useAuthGlass();
+  const { fonts } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      style={({ pressed }) => [
+        styles.button,
+        {
+          backgroundColor: pressed ? glass.buttonPressed : glass.button,
+          opacity: disabled ? 0.5 : 1,
+        },
+      ]}>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: '#FFFFFF' }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function AuthGlassCheckRow({
+  checked,
+  onToggle,
+  label,
+  actionLabel,
+  onAction,
+}: {
+  checked: boolean;
+  onToggle: () => void;
+  label: string;
+  actionLabel: string;
+  onAction: () => void;
+}) {
+  const glass = useAuthGlass();
+  const { fonts } = useTheme();
+  return (
+    <View style={styles.checkRow}>
+      <Pressable onPress={onToggle} style={styles.checkHit} accessibilityRole="checkbox" accessibilityState={{ checked }}>
+        <View
+          style={[
+            styles.checkbox,
+            {
+              backgroundColor: checked ? glass.check : 'transparent',
+              borderColor: checked ? glass.check : glass.muted,
+            },
+          ]}>
+          {checked ? <Ionicons name="checkmark" size={14} color="#FFFFFF" /> : null}
+        </View>
+        <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: glass.ink }}>{label}</Text>
+      </Pressable>
+      <Pressable onPress={onAction} style={styles.textHit}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: glass.button }}>{actionLabel}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function AuthGlassFooter({
+  prompt,
+  actionLabel,
+  onAction,
+}: {
+  prompt: string;
+  actionLabel: string;
+  onAction: () => void;
+}) {
+  const glass = useAuthGlass();
+  const { fonts } = useTheme();
+  return (
+    <View style={styles.footer}>
+      <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: glass.muted }}>{prompt}</Text>
+      <Pressable onPress={onAction} style={[styles.textHit, { paddingLeft: spacing.xs }]}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: glass.button }}>{actionLabel}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function AuthGlassHint({ children }: { children: string }) {
+  const glass = useAuthGlass();
+  const { fonts } = useTheme();
+  return (
+    <Text style={{ fontFamily: fonts.body, fontSize: type.caption, lineHeight: 16, color: glass.muted, paddingHorizontal: spacing.sm }}>
+      {children}
+    </Text>
+  );
+}
+
+export function AuthGlassTextButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const glass = useAuthGlass();
+  const { fonts } = useTheme();
+  return (
+    <Pressable onPress={onPress} style={styles.textButton}>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: glass.button }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, overflow: 'hidden' },
+  safe: { flex: 1 },
+  orbLayer: { ...StyleSheet.absoluteFill },
+  orb: { position: 'absolute', borderRadius: 999 },
+  orbTopLeft: { width: 220, height: 220, top: -70, left: -80 },
+  orbTopRight: { width: 120, height: 120, top: 36, right: -36 },
+  orbMidRight: { width: 86, height: 86, top: 168, right: 28 },
+  orbBottomLeft: { width: 180, height: 180, bottom: -70, left: -50 },
+  header: {
+    minHeight: spacing.touch,
+    paddingHorizontal: spacing.page,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  iconHit: {
+    width: spacing.touch,
+    height: spacing.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  themeButton: {
+    width: spacing.touch,
+    height: spacing.touch,
+    borderRadius: 24,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scroll: {
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xxl,
+    alignItems: 'stretch',
+    gap: spacing.md,
+  },
+  logoTile: {
+    width: 88,
+    height: 88,
+    borderRadius: 28,
+    borderWidth: 1,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.sm,
+    shadowColor: '#2F6FE0',
+    shadowOpacity: 0.16,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 4,
+  },
+  titleBlock: { gap: spacing.xs, marginBottom: spacing.sm },
+  field: {
+    minHeight: 56,
+    borderRadius: 18,
+    borderWidth: 1,
+    paddingHorizontal: spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    shadowColor: '#1B2A4A',
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 2,
+  },
+  eye: {
+    width: spacing.touch,
+    height: spacing.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -spacing.sm,
+  },
+  button: {
+    minHeight: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.sm,
+    shadowColor: '#2F6FE0',
+    shadowOpacity: 0.28,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 4,
+  },
+  checkRow: {
+    minHeight: spacing.touch,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  checkHit: {
+    minHeight: spacing.touch,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textHit: {
+    minHeight: spacing.touch,
+    justifyContent: 'center',
+  },
+  footer: {
+    minHeight: spacing.touch,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+  },
+  textButton: {
+    minHeight: spacing.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

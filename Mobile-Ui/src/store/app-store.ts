@@ -43,7 +43,14 @@ interface AppState {
   toggleSavePaper: (paperId: string) => void;
   toggleSaveLabs: (labsId: string) => void;
   isSaved: (id: string) => boolean;
-  addComment: (paperId: string, body: string, author: string, university: string, initials: string) => void;
+  addComment: (
+    paperId: string,
+    body: string,
+    author: string,
+    university: string,
+    initials: string,
+    parentId?: string,
+  ) => void;
   likeComment: (id: string) => void;
   createDraft: (ownerId: string, ownerName: string) => string;
   updateDraft: (id: string, patch: Partial<Draft>) => void;
@@ -126,7 +133,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   isSaved: (id) => get().saved.some((item) => item.id === id),
 
-  addComment: (paperId, body, author, university, initials) => {
+  addComment: (paperId, body, author, university, initials, parentId) => {
     const comment: CommentItem = {
       id: nextId('comment'),
       paperId,
@@ -136,6 +143,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       body,
       createdAt: 'now',
       likes: 0,
+      parentId,
     };
     set({
       comments: [...get().comments, comment],
