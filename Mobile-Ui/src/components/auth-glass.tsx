@@ -41,7 +41,7 @@ export function useAuthGlass() {
 
 export function AuthGlassScreen({ children }: { children: ReactNode }) {
   const glass = useAuthGlass();
-  const { scheme, setPreference, fonts } = useTheme();
+  const { scheme, fonts } = useTheme();
 
   return (
     <View style={[styles.root, { backgroundColor: glass.background }]}>
@@ -59,12 +59,6 @@ export function AuthGlassScreen({ children }: { children: ReactNode }) {
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/welcome'))}
             style={styles.iconHit}>
             <Ionicons name="chevron-back" size={22} color={glass.ink} />
-          </Pressable>
-          <Pressable
-            accessibilityLabel={scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            onPress={() => setPreference(scheme === 'dark' ? 'light' : 'dark')}
-            style={[styles.themeButton, { backgroundColor: glass.tile, borderColor: glass.fieldBorder }]}>
-            <Ionicons name={scheme === 'dark' ? 'sunny-outline' : 'moon-outline'} size={18} color={glass.ink} />
           </Pressable>
         </View>
         <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -285,14 +279,6 @@ const styles = StyleSheet.create({
   iconHit: {
     width: spacing.touch,
     height: spacing.touch,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  themeButton: {
-    width: spacing.touch,
-    height: spacing.touch,
-    borderRadius: 24,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
