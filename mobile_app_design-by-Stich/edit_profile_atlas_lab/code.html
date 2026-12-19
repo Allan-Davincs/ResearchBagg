@@ -1,0 +1,186 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Profile (Atlas Lab) — ResearchBag</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0F1112',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A0A3A5',
+        'background': '#0F1112',
+        'on-background': '#FFFFFF',
+        'surface-container-lowest': '#0B0C0D',
+        'surface-container-low': '#141617',
+        'surface-container': '#1B1D1E',
+        'surface-container-high': '#242628',
+        'surface-container-highest': '#2F3234',
+        'primary': '#FFFFFF',
+        'on-primary': '#0F1112',
+        'secondary': '#1B1D1E',
+        'on-secondary': '#FFFFFF',
+        'outline': '#73777A',
+        'outline-variant': '#2A2D2F',
+        'success': '#4ADE80',
+        'on-success': '#0F1112',
+        'error': '#F87171',
+        'on-error': '#0F1112',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '33px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-enter': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-enter': '90ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .lab-card {
+      background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, #1B1D1E 0%, #141617 100%);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-surface px-sm py-xs flex items-center justify-between border-b border-outline-variant">
+      <div class="flex items-center gap-xs">
+        <button type="button" aria-label="Cancel and go back" class="inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-on-surface hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface">EDIT PROFILE</span>
+      </div>
+
+      <button type="button" class="inline-flex items-center justify-center min-h-touch-target px-md rounded-sm bg-primary text-on-primary hover:opacity-90">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">SAVE</span>
+      </button>
+    </header>
+
+    <!-- Main Form -->
+    <main class="flex-1 px-page-margin py-lg pb-28 flex flex-col gap-lg">
+      <!-- Avatar Upload Card -->
+      <section class="lab-card rounded-lg border border-outline-variant p-lg flex items-center gap-lg">
+        <span class="w-16 h-16 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center font-headline text-headline-md text-on-surface shrink-0">AO</span>
+        <div class="flex flex-col gap-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">PROFILE PHOTO</span>
+          <div class="flex items-center gap-sm">
+            <button type="button" class="min-h-touch-target px-md rounded-sm bg-secondary border border-outline-variant text-on-secondary flex items-center justify-center hover:border-outline">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">CHANGE PHOTO</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Academic & Identity Fields -->
+      <section class="lab-card rounded-lg border border-outline-variant p-lg flex flex-col gap-md">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">ACADEMIC IDENTITY</span>
+
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">FULL NAME</span>
+          <input type="text" value="Amara Osei" class="w-full min-h-touch-target px-md rounded-md bg-surface-container-lowest border border-outline-variant font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+        </label>
+
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">USERNAME</span>
+          <input type="text" value="@amarao" class="w-full min-h-touch-target px-md rounded-md bg-surface-container-lowest border border-outline-variant font-mono text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+        </label>
+
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">UNIVERSITY</span>
+          <input type="text" value="Makerere University" class="w-full min-h-touch-target px-md rounded-md bg-surface-container-lowest border border-outline-variant font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+        </label>
+
+        <div class="grid grid-cols-2 gap-sm">
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">PROGRAM</span>
+            <input type="text" value="MSc Public Health" class="w-full min-h-touch-target px-md rounded-md bg-surface-container-lowest border border-outline-variant font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+          </label>
+
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">YEAR</span>
+            <select class="w-full min-h-touch-target px-md rounded-md bg-surface-container-lowest border border-outline-variant font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0">
+              <option>Year 1</option>
+              <option selected="">Year 2</option>
+              <option>Year 3</option>
+              <option>Faculty</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">RESEARCH BIO</span>
+          <textarea rows="3" class="w-full p-md rounded-md bg-surface-container-lowest border border-outline-variant font-body text-body-md text-on-surface focus:border-on-surface focus:ring-0 resize-none">Researching resilient clinical workflows and low-bandwidth field data collection across East African primary care clinics.</textarea>
+        </label>
+      </section>
+    </main>
+
+    <!-- Bottom Sticky Save Bar -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface border-t border-outline-variant px-page-margin py-sm">
+      <button type="button" class="w-full min-h-touch-target rounded-sm bg-primary text-on-primary flex items-center justify-center hover:opacity-90">
+        <span data-design-text-token="label-md" class="font-label text-label-md uppercase">SAVE CHANGES&nbsp;</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

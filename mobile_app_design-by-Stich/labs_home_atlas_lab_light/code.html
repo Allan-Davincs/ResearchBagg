@@ -1,0 +1,255 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labs Home (Atlas Lab · Light) — ResearchBag</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F7F7F5',
+        'on-surface': '#0F1112',
+        'on-surface-variant': '#55595D',
+        'background': '#F7F7F5',
+        'on-background': '#0F1112',
+        'surface-container-lowest': '#EFEFED',
+        'surface-container-low': '#FFFFFF',
+        'surface-container': '#FFFFFF',
+        'surface-container-high': '#EBEBE8',
+        'surface-container-highest': '#E2E2DE',
+        'primary': '#0F1112',
+        'on-primary': '#FFFFFF',
+        'secondary': '#FFFFFF',
+        'on-secondary': '#0F1112',
+        'outline': '#8C9196',
+        'outline-variant': '#DEDFE0',
+        'success': '#146C34',
+        'on-success': '#FFFFFF',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '33px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-enter': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-enter': '90ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .lab-card {
+      background: radial-gradient(120% 90% at 0% 0%, rgba(15, 17, 18, 0.025) 0%, rgba(15, 17, 18, 0) 55%), linear-gradient(180deg, #FFFFFF 0%, #FBFBFA 100%);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-surface px-page-margin pt-lg pb-0 flex flex-col gap-md border-b border-outline-variant">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-sm">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+            <em class="italic">Labs</em>
+          </h1>
+          <span class="px-sm py-xs rounded-full bg-surface-container-high border border-outline-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">OPEN DATA</span>
+          </span>
+        </div>
+
+        <button type="button" class="inline-flex items-center justify-center min-h-touch-target px-md rounded-sm bg-primary text-on-primary hover:opacity-90">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">SIGN IN</span>
+        </button>
+      </div>
+
+      <!-- Search Bar Trigger -->
+      <button type="button" class="w-full min-h-touch-target px-md rounded-md bg-surface-container border border-outline-variant flex items-center gap-sm text-left hover:border-outline">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">search</span>
+        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant flex-1 truncate">Search datasets, DOIs, registries…</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">FILTER</span>
+      </button>
+
+      <!-- Datasets / Research Information Switch -->
+      <div class="grid grid-cols-2" role="tablist">
+        <button type="button" role="tab" aria-selected="true" class="min-h-touch-target flex items-center justify-center border-b-2 border-on-surface text-on-surface">
+          <span data-design-text-token="label-md" class="font-label text-label-md uppercase">DATASETS</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-touch-target flex items-center justify-center border-b-2 border-transparent text-on-surface-variant">
+          <span data-design-text-token="label-md" class="font-label text-label-md uppercase">RESEARCH INFO</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin py-lg pb-24 flex flex-col gap-lg">
+      <!-- Topic & Region Chips -->
+      <div class="flex items-center gap-sm overflow-x-auto pb-xs" role="group" aria-label="Topics and regions">
+        <button type="button" aria-pressed="true" class="min-h-[36px] px-md rounded-full bg-primary text-on-primary shrink-0 flex items-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">ALL TOPICS</span>
+        </button>
+        <button type="button" class="min-h-[36px] px-md rounded-full bg-surface-container border border-outline-variant text-on-surface-variant shrink-0 flex items-center hover:text-on-surface">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">HEALTH</span>
+        </button>
+        <button type="button" class="min-h-[36px] px-md rounded-full bg-surface-container border border-outline-variant text-on-surface-variant shrink-0 flex items-center hover:text-on-surface">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">EAST AFRICA</span>
+        </button>
+        <button type="button" class="min-h-[36px] px-md rounded-full bg-surface-container border border-outline-variant text-on-surface-variant shrink-0 flex items-center hover:text-on-surface">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">CLIMATE</span>
+        </button>
+      </div>
+
+      <!-- Featured Sources Strip -->
+      <section class="flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">FEATURED SOURCES</span>
+        <div class="grid grid-cols-2 gap-sm">
+          <a href="#source-who" class="lab-card rounded-md border border-outline-variant p-md flex flex-col gap-xs hover:border-outline">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">WHO GHO</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">1,240 datasets</span>
+          </a>
+          <a href="#source-openalex" class="lab-card rounded-md border border-outline-variant p-md flex flex-col gap-xs hover:border-outline">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">OPENALEX</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Open index</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Dataset Cards -->
+      <section class="flex flex-col gap-md">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">PUBLIC DATASETS</span>
+
+        <!-- Dataset Card 1 -->
+        <article class="lab-card rounded-lg border border-outline-variant p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="px-sm py-xs rounded-full bg-surface-container-high border border-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">WHO GHO</span>
+            </span>
+            <span class="px-sm py-xs rounded-full bg-surface-container-lowest border border-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">CC BY 4.0</span>
+            </span>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">
+              Sub-Saharan Primary Clinic Density &amp; Maternal Mortality (2015–2025)
+            </h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+              District-level facility counts, skilled birth attendance, and travel-time bands across 18 countries.
+            </p>
+          </div>
+
+          <footer class="flex items-center justify-between pt-sm border-t border-outline-variant">
+            <span data-design-text-token="body-sm" class="font-mono text-body-sm text-on-surface-variant tabular-nums">14.8 MB · CSV</span>
+            <button type="button" class="inline-flex items-center gap-xs min-h-touch-target px-sm -mr-sm text-on-surface hover:opacity-75">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark_border</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">SAVE</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Dataset Card 2 -->
+        <article class="lab-card rounded-lg border border-outline-variant p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="px-sm py-xs rounded-full bg-surface-container-high border border-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">NASA EARTHDATA</span>
+            </span>
+            <span class="px-sm py-xs rounded-full bg-surface-container-lowest border border-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">CC0 1.0</span>
+            </span>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">
+              Land Surface Temperature Anomalies · Urban Corridors (2020–2026)
+            </h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+              30m-resolution thermal infrared composites for 42 fast-growing metropolitan corridors.
+            </p>
+          </div>
+
+          <footer class="flex items-center justify-between pt-sm border-t border-outline-variant">
+            <span data-design-text-token="body-sm" class="font-mono text-body-sm text-on-surface-variant tabular-nums">86.2 MB </span>
+            <button type="button" class="inline-flex items-center gap-xs min-h-touch-target px-sm -mr-sm text-on-surface hover:opacity-75">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark_border</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">SAVE</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+    </main>
+
+    <!-- 3-Tab Bottom Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface border-t border-outline-variant grid grid-cols-3">
+      <a href="#discover" class="min-h-touch-target py-xs flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">DISCOVER</span>
+      </a>
+      <a href="#labs" aria-current="page" class="min-h-touch-target py-xs flex flex-col items-center justify-center gap-xs text-on-surface border-t-2 border-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">science</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">LABS</span>
+      </a>
+      <a href="#bagbox" class="min-h-touch-target py-xs flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">BAGBOX</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

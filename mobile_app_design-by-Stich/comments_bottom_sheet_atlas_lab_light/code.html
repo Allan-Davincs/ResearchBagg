@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comments Bottom Sheet (Atlas Lab · Light) — ResearchBag</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F7F7F5',
+        'on-surface': '#0F1112',
+        'on-surface-variant': '#55595D',
+        'background': '#F7F7F5',
+        'on-background': '#0F1112',
+        'surface-container-lowest': '#EFEFED',
+        'surface-container-low': '#FFFFFF',
+        'surface-container': '#FFFFFF',
+        'surface-container-high': '#EBEBE8',
+        'surface-container-highest': '#E2E2DE',
+        'primary': '#0F1112',
+        'on-primary': '#FFFFFF',
+        'secondary': '#FFFFFF',
+        'on-secondary': '#0F1112',
+        'outline': '#8C9196',
+        'outline-variant': '#DEDFE0',
+        'success': '#146C34',
+        'on-success': '#FFFFFF',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '33px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-enter': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-enter': '90ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col bg-surface relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Dimmed Paper Context Behind Sheet -->
+    <div class="px-page-margin pt-lg pb-md flex flex-col gap-sm opacity-40" aria-hidden="true">
+      <div class="flex items-center justify-between">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">PUBLIC HEALTH</span>
+        
+      </div>
+      <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+        Offline-first clinical triage protocols for rural health workers
+      </p>
+    </div>
+
+    <!-- Scrim -->
+    <div class="flex-1 bg-on-surface/25 flex flex-col justify-end">
+      <!-- Bottom Sheet -->
+      <section aria-label="Comments" class="rounded-t-xl bg-surface-container border-t border-outline-variant flex flex-col max-h-[724px]" data-stitch-vh="max-h-[724px]===max-h-[82vh]">
+        <!-- Drag Handle & Sheet Header -->
+        <div class="pt-sm px-page-margin pb-md border-b border-outline-variant flex flex-col gap-sm">
+          <div class="w-10 h-1 rounded-full bg-outline-variant mx-auto" aria-hidden="true"></div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface">COMMENTS</span>
+              <span class="px-sm py-xs rounded-full bg-surface-container-high border border-outline-variant">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface tabular-nums">14</span>
+              </span>
+            </div>
+            <button type="button" aria-label="Close comments" class="inline-flex items-center justify-center w-touch-target h-touch-target -mr-sm rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Comments List -->
+        <div class="flex-1 overflow-y-auto px-page-margin py-lg flex flex-col gap-lg">
+          <!-- Comment 1 -->
+          <article class="flex gap-md">
+            <span class="w-9 h-9 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center font-label text-label-sm text-on-surface shrink-0">KM</span>
+            <div class="flex-1 min-w-0 flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Dr. Kwame Mensah · Univ. of Ghana</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant tabular-nums shrink-0">2H</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                The 48 KB decision-graph footprint is impressive. Did you test battery draw over a full 10-hour clinic shift on older Android Go tablets?
+              </p>
+              <div class="flex items-center gap-md pt-xs">
+                <button type="button" class="inline-flex items-center gap-xs text-on-surface-variant hover:text-on-surface">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">thumb_up</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tabular-nums">12</span>
+                </button>
+                <button type="button" class="text-on-surface-variant hover:text-on-surface">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">REPLY</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Comment 2 (Author Reply) -->
+          <article class="flex gap-md pl-xl border-l border-outline-variant ml-md">
+            <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-sm shrink-0">AO</span>
+            <div class="flex-1 min-w-0 flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Amara Osei · Author</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant tabular-nums">1H</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Yes—average draw was 24% across 10 hours with GSM radio throttled to 15-minute sync windows. Full logs are in Table 4 of the PDF.
+              </p>
+            </div>
+          </article>
+
+          <!-- Comment 3 -->
+          <article class="flex gap-md">
+            <span class="w-9 h-9 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center font-label text-label-sm text-on-surface shrink-0">PN</span>
+            <div class="flex-1 min-w-0 flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Priya Nair · IIT Madras</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant tabular-nums">45M</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Thank you for attaching the raw CSV outcomes. We are adapting the same queue format for water-quality field kits.
+              </p>
+              <div class="flex items-center gap-md pt-xs">
+                <button type="button" class="inline-flex items-center gap-xs text-on-surface-variant hover:text-on-surface">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">thumb_up</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tabular-nums">5</span>
+                </button>
+                <button type="button" class="text-on-surface-variant hover:text-on-surface">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">REPLY</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Sticky Comment Composer -->
+        <div class="px-page-margin py-sm border-t border-outline-variant bg-surface flex items-center gap-sm">
+          <label class="flex-1">
+            <span class="sr-only font-label text-label-sm" data-design-text-token="label-sm">Add a comment</span>
+            <input type="text" placeholder="Write a comment…" class="w-full min-h-touch-target px-md rounded-md bg-surface-container border border-outline-variant font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-on-surface focus:ring-0">
+          </label>
+          <button type="button" class="min-h-touch-target px-md rounded-sm bg-primary text-on-primary flex items-center justify-center hover:opacity-90 shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">POST </span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+
+</body></html>

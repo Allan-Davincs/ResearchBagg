@@ -1,0 +1,195 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome (Atlas Lab) — ResearchBag</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0F1112',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A0A3A5',
+        'background': '#0F1112',
+        'on-background': '#FFFFFF',
+        'surface-container-lowest': '#0B0C0D',
+        'surface-container-low': '#141617',
+        'surface-container': '#1B1D1E',
+        'surface-container-high': '#242628',
+        'surface-container-highest': '#2F3234',
+        'primary': '#FFFFFF',
+        'on-primary': '#0F1112',
+        'secondary': '#1B1D1E',
+        'on-secondary': '#FFFFFF',
+        'outline': '#73777A',
+        'outline-variant': '#2A2D2F',
+        'success': '#4ADE80',
+        'on-success': '#0F1112',
+        'error': '#F87171',
+        'on-error': '#0F1112',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '33px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-enter': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-enter': '90ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .lab-card {
+      background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, #1B1D1E 0%, #141617 100%);
+    }
+    .lab-panel {
+      background: radial-gradient(90% 80% at 50% 30%, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0) 70%), #0F1112;
+    }
+    @keyframes labFadeRise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .lab-enter { animation: labFadeRise 420ms cubic-bezier(0.2, 0, 0, 1) both; }
+    @media (prefers-reduced-motion: reduce) {
+      .lab-enter { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto px-page-margin py-lg flex flex-col justify-between bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header: Brand Mark + Guest Link -->
+    <header class="flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="6" width="16" height="14" rx="2" stroke="#FFFFFF" stroke-width="1.5"></rect>
+          <path d="M9 6V4.5C9 3.67157 9.67157 3 10.5 3H13.5C14.3284 3 15 3.67157 15 4.5V6" stroke="#A0A3A5" stroke-width="1.5"></path>
+          <path d="M8 11.5H16M8 15H13" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"></path>
+        </svg>
+        <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">ResearchBag</span>
+      </div>
+
+      <a href="#discover-guest" class="inline-flex items-center justify-center min-h-touch-target px-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+        <span data-design-text-token="label-md" class="font-label text-label-md uppercase">EXPLORE AS GUEST</span>
+      </a>
+    </header>
+
+    <!-- Centered Serif Headline + Lab Diagram Panel -->
+    <section class="flex flex-col gap-xl my-auto py-lg">
+      <div class="flex flex-col items-center text-center gap-md lab-enter">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">OPEN RESEARCH WORKSPACE</span>
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface text-balance">
+          <em class="italic">Bag.</em> Read, draft, and publish your own research
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty max-w-[310px]">
+          Browse Discover and Labs openly, or sign in to save, download PDFs, and publish from BagBox.
+        </p>
+      </div>
+
+      <!-- Graphite Bento Card with Diamond SVG Technical Panel -->
+      <article class="lab-card rounded-lg border border-outline-variant p-lg flex flex-col gap-md lab-enter">
+        <div class="lab-panel rounded-md border border-outline-variant p-lg flex flex-col items-center justify-center">
+          <svg viewBox="0 0 280 156" class="w-full h-auto" role="img" aria-label="ResearchBag workflow loop: Discover, Read, Draft, Publish">
+            <!-- Diamond Connecting Lines -->
+            <path d="M140 24 L232 78 L140 132 L48 78 Z" fill="none" stroke="#2A2D2F" stroke-width="1.2" stroke-dasharray="3 3"></path>
+            <path d="M140 24 L232 78" fill="none" stroke="#A0A3A5" stroke-width="1.2"></path>
+            <path d="M232 78 L140 132" fill="none" stroke="#A0A3A5" stroke-width="1.2"></path>
+            <!-- Center X -->
+            <path d="M135 73 L145 83 M145 73 L135 83" stroke="#73777A" stroke-width="1.4" stroke-linecap="round"></path>
+            <!-- Top Node: DISCOVER -->
+            <rect x="102" y="8" width="76" height="26" rx="6" fill="#1B1D1E" stroke="#73777A" stroke-width="1"></rect>
+            <text x="140" y="25" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1">DISCOVER</text>
+            <!-- Right Node: READ -->
+            <rect x="200" y="65" width="66" height="26" rx="6" fill="#1B1D1E" stroke="#2A2D2F" stroke-width="1"></rect>
+            <text x="233" y="82" text-anchor="middle" fill="#A0A3A5" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1">READ PDF</text>
+            <!-- Bottom Node: DRAFT -->
+            <rect x="102" y="122" width="76" height="26" rx="6" fill="#1B1D1E" stroke="#2A2D2F" stroke-width="1"></rect>
+            <text x="140" y="139" text-anchor="middle" fill="#A0A3A5" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1">BAGBOX</text>
+            <!-- Left Node: LABS -->
+            <rect x="14" y="65" width="66" height="26" rx="6" fill="#1B1D1E" stroke="#2A2D2F" stroke-width="1"></rect>
+            <text x="47" y="82" text-anchor="middle" fill="#A0A3A5" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1">LABS</text>
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-1 gap-xs pt-xs">
+          <div class="flex items-baseline gap-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">01</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">In-app PDF reading open to guests.</span>
+          </div>
+          <div class="flex items-baseline gap-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">02</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Modular BagBox workspace with contributor roles.</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Mono Action Buttons -->
+    <footer class="flex flex-col gap-sm pb-sm">
+      <button type="button" class="w-full inline-flex items-center justify-center min-h-touch-target px-xl py-md rounded-sm bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg uppercase">SIGN UP →</span>
+      </button>
+
+      <button type="button" class="w-full inline-flex items-center justify-center min-h-touch-target px-xl py-md rounded-sm bg-secondary border border-outline-variant text-on-secondary hover:bg-surface-container-high transition-colors duration-state-change">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg uppercase">LOG IN</span>
+      </button>
+    </footer>
+  </main>
+
+
+</body></html>

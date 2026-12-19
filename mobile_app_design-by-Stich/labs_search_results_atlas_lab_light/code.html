@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labs Search Results (Atlas Lab · Light) — ResearchBag</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F7F7F5',
+        'on-surface': '#0F1112',
+        'on-surface-variant': '#55595D',
+        'background': '#F7F7F5',
+        'on-background': '#0F1112',
+        'surface-container-lowest': '#EFEFED',
+        'surface-container-low': '#FFFFFF',
+        'surface-container': '#FFFFFF',
+        'surface-container-high': '#EBEBE8',
+        'surface-container-highest': '#E2E2DE',
+        'primary': '#0F1112',
+        'on-primary': '#FFFFFF',
+        'secondary': '#FFFFFF',
+        'on-secondary': '#0F1112',
+        'outline': '#8C9196',
+        'outline-variant': '#DEDFE0',
+        'success': '#146C34',
+        'on-success': '#FFFFFF',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '33px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-enter': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-enter': '90ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .lab-card {
+      background: radial-gradient(120% 90% at 0% 0%, rgba(15, 17, 18, 0.025) 0%, rgba(15, 17, 18, 0) 55%), linear-gradient(180deg, #FFFFFF 0%, #FBFBFA 100%);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Search Header -->
+    <header class="sticky top-0 z-20 bg-surface px-sm pt-sm pb-md flex flex-col gap-md border-b border-outline-variant">
+      <div class="flex items-center gap-xs">
+        <button type="button" aria-label="Back to Labs" class="inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-on-surface hover:bg-surface-container-high shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+
+        <div class="flex-1 min-h-touch-target px-md rounded-md bg-surface-container border border-on-surface flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">search</span>
+          <label class="flex-1">
+            <span class="sr-only font-label text-label-sm" data-design-text-token="label-sm">Search Labs</span>
+            <input type="search" value="maternal clinic" class="w-full p-0 border-0 bg-transparent font-body text-body-md text-on-surface focus:ring-0">
+          </label>
+          <button type="button" aria-label="Clear search" class="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Chips: Topic, Year, License, Source -->
+      <div class="flex items-center gap-sm overflow-x-auto px-sm" role="group" aria-label="Labs filters">
+        <button type="button" class="min-h-[36px] px-md rounded-full bg-primary text-on-primary shrink-0 flex items-center gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">TOPIC: HEALTH</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+        </button>
+        <button type="button" class="min-h-[36px] px-md rounded-full bg-surface-container border border-outline-variant text-on-surface shrink-0 flex items-center gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">YEAR: 2024+</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+        </button>
+        <button type="button" class="min-h-[36px] px-md rounded-full bg-surface-container border border-outline-variant text-on-surface-variant shrink-0 flex items-center gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">LICENSE: CC BY</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+        </button>
+        <button type="button" class="min-h-[36px] px-md rounded-full bg-surface-container border border-outline-variant text-on-surface-variant shrink-0 flex items-center gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">SOURCE: ALL</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Results List -->
+    <main class="flex-1 px-page-margin py-lg pb-12 flex flex-col gap-md">
+      <div class="flex items-center justify-between">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant tabular-nums">12 OPEN RESULTS</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">RESET</span>
+      </div>
+
+      <!-- Result 1: Dataset -->
+      <article class="lab-card rounded-lg border border-outline-variant p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <span class="px-sm py-xs rounded-full bg-surface-container-high border border-outline-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">WHO GHO · DATASET</span>
+          </span>
+          <span class="px-sm py-xs rounded-full bg-surface-container-lowest border border-outline-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">CC BY 4.0</span>
+          </span>
+        </div>
+
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">
+          Sub-Saharan Primary Clinic Density &amp; Maternal Mortality (2015–2025)
+        </h2>
+
+        <footer class="flex items-center justify-between pt-sm border-t border-outline-variant">
+          <span data-design-text-token="body-sm" class="font-mono text-body-sm text-on-surface-variant tabular-nums">14.8 MB · CSV · 2025</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">OPEN&nbsp;</span>
+        </footer>
+      </article>
+
+      <!-- Result 2: Research Info -->
+      <article class="lab-card rounded-lg border border-outline-variant p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <span class="px-sm py-xs rounded-full bg-surface-container-high border border-outline-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">OPENALEX · PAPER</span>
+          </span>
+          <span class="px-sm py-xs rounded-full bg-surface-container-lowest border border-outline-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">CC BY 4.0</span>
+          </span>
+        </div>
+
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">
+          Antenatal referral delays in low-connectivity rural health posts
+        </h2>
+
+        <footer class="flex items-center justify-between pt-sm border-t border-outline-variant">
+          <span data-design-text-token="body-sm" class="font-mono text-body-sm text-on-surface-variant tabular-nums">DOI 10.1016/j.gloh.2025</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">OPEN&nbsp;</span>
+        </footer>
+      </article>
+
+      <!-- Result 3: Dataset -->
+      <article class="lab-card rounded-lg border border-outline-variant p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <span class="px-sm py-xs rounded-full bg-surface-container-high border border-outline-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">HDX · DATASET</span>
+          </span>
+          <span class="px-sm py-xs rounded-full bg-surface-container-lowest border border-outline-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">CC BY-IGO</span>
+          </span>
+        </div>
+
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">
+          Uganda District Health Facility Coordinates &amp; Cold-Chain Status
+        </h2>
+
+        <footer class="flex items-center justify-between pt-sm border-t border-outline-variant">
+          <span data-design-text-token="body-sm" class="font-mono text-body-sm text-on-surface-variant tabular-nums">3.1 MB · GEOJSON · 2024</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">OPEN&nbsp;</span>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+
+<iframe data-snapdom-internal="" aria-hidden="true" style="position: absolute; left: -9999px; top: 0px; width: 0px; height: 0px; border: 0px; visibility: hidden; pointer-events: none;"></iframe></body></html>

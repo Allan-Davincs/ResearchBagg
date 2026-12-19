@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up (Atlas Lab) — ResearchBag</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0F1112',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A0A3A5',
+        'background': '#0F1112',
+        'on-background': '#FFFFFF',
+        'surface-container-lowest': '#0B0C0D',
+        'surface-container-low': '#141617',
+        'surface-container': '#1B1D1E',
+        'surface-container-high': '#242628',
+        'surface-container-highest': '#2F3234',
+        'primary': '#FFFFFF',
+        'on-primary': '#0F1112',
+        'secondary': '#1B1D1E',
+        'on-secondary': '#FFFFFF',
+        'outline': '#73777A',
+        'outline-variant': '#2A2D2F',
+        'success': '#4ADE80',
+        'on-success': '#0F1112',
+        'error': '#F87171',
+        'on-error': '#0F1112',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '33px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-enter': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-enter': '90ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .lab-card {
+      background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, #1B1D1E 0%, #141617 100%);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto px-page-margin py-lg flex flex-col justify-between bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between -mx-sm">
+      <button type="button" aria-label="Back to Welcome" class="inline-flex items-center justify-center w-touch-target h-touch-target rounded-full text-on-surface hover:bg-surface-container-high">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </button>
+      
+      <div class="w-touch-target h-touch-target" aria-hidden="true"></div>
+    </header>
+
+    <!-- Main Form inside Graphite Card -->
+    <main class="flex-1 flex flex-col gap-xl py-md">
+      <section class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">
+          <em class="italic">Create</em> your Research Account</h1>
+        
+      </section>
+
+      <form class="lab-card rounded-lg border border-outline-variant p-lg flex flex-col gap-lg">
+        <!-- 01 Full Name -->
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">FULL NAME</span>
+          <input type="text" placeholder="Amara Okafor" autocomplete="name" class="min-h-touch-target px-lg py-md rounded-md bg-surface-container-lowest border border-outline-variant font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-on-surface focus:ring-0">
+        </label>
+
+        <!-- 02 Email -->
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">EMAIL ADDRESS</span>
+          <input type="email" inputmode="email" autocomplete="email" placeholder="you@university.edu" class="min-h-touch-target px-lg py-md rounded-md bg-surface-container-lowest border border-outline-variant font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-on-surface focus:ring-0">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            A 6-digit verification code will be sent here.
+          </span>
+        </label>
+
+        <!-- 03 Password -->
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">PASSWORD</span>
+          <div class="relative flex items-center">
+            <input type="password" autocomplete="new-password" placeholder="Minimum 8 characters" class="w-full min-h-touch-target pl-lg pr-12 py-md rounded-md bg-surface-container-lowest border border-outline-variant font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-on-surface focus:ring-0">
+            <button type="button" aria-label="Show password" class="absolute right-0 inline-flex items-center justify-center w-touch-target h-touch-target text-on-surface-variant hover:text-on-surface">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </label>
+      </form>
+    </main>
+
+    <!-- Bottom Submit -->
+    <footer class="flex flex-col gap-sm pb-sm">
+      <button type="submit" class="w-full inline-flex items-center justify-center min-h-touch-target px-xl py-md rounded-sm bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg uppercase">CREATE ACCOUNT →</span>
+      </button>
+
+      <div class="flex items-center justify-center gap-xs">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Already registered?</span>
+        <a href="#login" class="inline-flex items-center justify-center min-h-touch-target px-sm text-on-surface">
+          <span data-design-text-token="label-md" class="font-label text-label-md uppercase">LOG IN</span>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>
