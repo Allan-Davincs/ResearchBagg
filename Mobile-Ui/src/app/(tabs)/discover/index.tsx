@@ -1,11 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Ionicons } from '@expo/vector-icons';
-
-import { BrowseHeader } from '@/components/app-header';
 import { ResearchCard } from '@/components/cards';
+import { DiscoverSearchBar } from '@/components/discover-search-bar';
 import { useProtectedAction } from '@/components/guest-gate';
 import { SubjectIndex } from '@/components/subject-index';
 import { EmptyState, OfflineBanner, Screen, Skeleton } from '@/components/ui/primitives';
@@ -41,29 +38,7 @@ export default function DiscoverScreen() {
 
   return (
     <Screen>
-      <BrowseHeader title="Discover" kicker="University catalogue" ruled />
-      <Pressable
-        onPress={() => router.push('/discover/search')}
-        accessibilityRole="button"
-        accessibilityLabel="Search published research"
-        style={({ pressed }) => ({
-          minHeight: spacing.touch,
-          borderWidth: 1,
-          borderColor: pressed ? colors.primary : colors.outlineVariant,
-          backgroundColor: pressed ? colors.primarySoft : colors.container,
-          borderRadius: 12,
-          paddingHorizontal: spacing.md,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.sm,
-          marginBottom: spacing.md,
-        })}>
-        <Ionicons name="search" size={18} color={colors.primary} />
-        <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: type.body, color: colors.onSurfaceVariant }}>
-          Search published research
-        </Text>
-        <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, color: colors.primary }}>Catalogue</Text>
-      </Pressable>
+      <DiscoverSearchBar />
 
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, color: colors.onSurfaceVariant, marginBottom: spacing.xs }}>
         Browse by subject

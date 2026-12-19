@@ -23,9 +23,6 @@ export function LinkedInActionBar({
     <View
       style={{
         flexDirection: 'row',
-        borderTopWidth: 1,
-        borderBottomWidth: 1,
-        borderColor: colors.outlineVariant,
         paddingVertical: spacing.xs,
       }}>
       {actions.map((action) => (

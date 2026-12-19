@@ -204,7 +204,7 @@ export default function DraftWorkspaceScreen() {
         {missing.length > 0 ? <Body>Still needed: {missing.join(', ')}</Body> : null}
       </ScrollView>
 
-      <View style={{ padding: spacing.page, borderTopWidth: 1, borderTopColor: colors.outlineVariant }}>
+      <View style={{ padding: spacing.page }}>
         <Pressable
           onPress={() => {
             if (!draft.myPermissions.publish) {

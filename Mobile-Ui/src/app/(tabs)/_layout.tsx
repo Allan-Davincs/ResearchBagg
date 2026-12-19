@@ -18,7 +18,10 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.onSurfaceVariant,
         tabBarStyle: {
           backgroundColor: colors.background,
-          borderTopColor: colors.outlineVariant,
+          borderTopWidth: 0,
+          borderTopColor: 'transparent',
+          elevation: 0,
+          shadowOpacity: 0,
           height: 64,
         },
         tabBarLabelStyle: {

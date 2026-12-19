@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ResearchCard } from '@/components/cards';
+import { DiscoverSearchBar } from '@/components/discover-search-bar';
 import { SubjectIndex } from '@/components/subject-index';
 import { useProtectedAction } from '@/components/guest-gate';
 import { EmptyState, IconButton, Screen } from '@/components/ui/primitives';
@@ -36,30 +37,13 @@ export default function DiscoverSearchScreen() {
 
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
         <IconButton label="Back" onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={20} color={colors.onSurface} />
         </IconButton>
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search published research"
-          placeholderTextColor={colors.onSurfaceVariant}
-          autoFocus
-          accessibilityLabel="Search published research"
-          style={{
-            flex: 1,
-            minHeight: spacing.touch,
-            borderWidth: 1,
-            borderColor: colors.outlineVariant,
-            backgroundColor: colors.container,
-            borderRadius: 12,
-            paddingHorizontal: spacing.md,
-            color: colors.onSurface,
-            fontFamily: fonts.body,
-            fontSize: type.body,
-          }}
-        />
+        <View style={{ flex: 1 }}>
+          <DiscoverSearchBar value={query} onChangeText={setQuery} autoFocus showActions={false} />
+        </View>
       </View>
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, color: colors.onSurfaceVariant, marginBottom: spacing.xs }}>
         Browse by subject

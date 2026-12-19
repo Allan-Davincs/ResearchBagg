@@ -12,12 +12,10 @@ export function BrowseHeader({
   title,
   badge,
   kicker,
-  ruled,
 }: {
   title: string;
   badge?: string;
   kicker?: string;
-  ruled?: boolean;
 }) {
   const { colors, fonts } = useTheme();
   const status = useSessionStore((s) => s.status);
@@ -64,12 +62,6 @@ export function BrowseHeader({
           )}
         </View>
       </View>
-      {ruled ? (
-        <View style={{ gap: 3 }}>
-          <View style={{ height: 1, backgroundColor: colors.onSurface }} />
-          <View style={{ height: 1, backgroundColor: colors.outlineVariant }} />
-        </View>
-      ) : null}
     </View>
   );
 }

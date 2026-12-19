@@ -37,8 +37,6 @@ export function AppSheet({
             backgroundColor: colors.container,
             borderTopLeftRadius: radius.xl,
             borderTopRightRadius: radius.xl,
-            borderTopWidth: 1,
-            borderColor: colors.outlineVariant,
             paddingBottom: spacing.xl,
           }}>
           <View style={{ alignItems: 'center', paddingTop: spacing.sm }}>
@@ -51,8 +49,6 @@ export function AppSheet({
               justifyContent: 'space-between',
               paddingHorizontal: spacing.page,
               paddingBottom: spacing.md,
-              borderBottomWidth: 1,
-              borderBottomColor: colors.outlineVariant,
             }}>
             <Text
               style={{

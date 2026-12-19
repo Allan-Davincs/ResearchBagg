@@ -21,8 +21,6 @@ export function SubjectIndex({
         flexWrap: 'wrap',
         columnGap: spacing.md,
         rowGap: spacing.xs,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.outlineVariant,
         paddingBottom: spacing.xs,
       }}>
       {items.map((item) => {
