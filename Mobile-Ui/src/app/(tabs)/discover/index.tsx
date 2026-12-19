@@ -39,15 +39,6 @@ export default function DiscoverScreen() {
       : filtered;
   }, [field, query.data, tab]);
 
-  const counts = useMemo(() => {
-    const next: Record<string, number> = { All: papers.length };
-    for (const name of FIELDS) {
-      if (name === 'All') continue;
-      next[name] = papers.filter((paper) => paper.field === name).length;
-    }
-    return next;
-  }, [papers]);
-
   return (
     <Screen>
       <BrowseHeader title="Discover" kicker="University catalogue" ruled />
@@ -77,7 +68,7 @@ export default function DiscoverScreen() {
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, color: colors.onSurfaceVariant, marginBottom: spacing.xs }}>
         Browse by subject
       </Text>
-      <SubjectIndex items={FIELDS} value={field} onChange={setField} counts={counts} />
+      <SubjectIndex items={FIELDS} value={field} onChange={setField} />
 
       <View
         style={{

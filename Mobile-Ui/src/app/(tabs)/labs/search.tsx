@@ -49,7 +49,7 @@ export default function LabsSearchScreen() {
           }}
         />
       </View>
-      <View style={{ flexDirection: 'row', gap: spacing.sm, paddingVertical: spacing.md }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingVertical: spacing.md }}>
         {['All', 'CC BY 4.0', 'CC0', 'Public Domain'].map((item) => (
           <Chip key={item} label={item} selected={license === item} onPress={() => setLicense(item)} />
         ))}

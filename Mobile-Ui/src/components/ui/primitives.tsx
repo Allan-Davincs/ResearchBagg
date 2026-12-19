@@ -261,6 +261,12 @@ export function Input({
   );
 }
 
+function chipLabel(label: string) {
+  const text = label.replace(/-/g, ' ');
+  if (text !== text.toLowerCase()) return text;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function Chip({
   label,
   selected,
@@ -271,28 +277,40 @@ export function Chip({
   onPress?: () => void;
 }) {
   const { colors, fonts } = useTheme();
+  const interactive = Boolean(onPress);
+  const text = chipLabel(label);
   return (
     <Pressable
       onPress={onPress}
-      style={{
-        minHeight: 44,
+      accessibilityRole={interactive ? 'button' : 'text'}
+      accessibilityState={interactive ? { selected: Boolean(selected) } : undefined}
+      accessibilityLabel={text}
+      style={({ pressed }) => ({
+        minHeight: interactive ? spacing.touch : 36,
         paddingHorizontal: spacing.md,
-        borderRadius: radius.full,
+        borderRadius: radius.sm,
         alignItems: 'center',
         justifyContent: 'center',
         alignSelf: 'flex-start',
         flexShrink: 0,
-        backgroundColor: selected ? colors.primary : colors.container,
+        backgroundColor: selected
+          ? colors.primarySoft
+          : pressed
+            ? colors.containerHigh
+            : interactive
+              ? colors.container
+              : colors.containerLowest,
         borderWidth: 1,
         borderColor: selected ? colors.primary : colors.outlineVariant,
-      }}>
+        opacity: pressed && interactive ? 0.92 : 1,
+      })}>
       <Text
         style={{
-          fontFamily: fonts.bodySemi,
-          fontSize: type.caption,
-          color: selected ? colors.onPrimary : colors.onSurfaceVariant,
+          fontFamily: selected || interactive ? fonts.bodySemi : fonts.body,
+          fontSize: interactive ? type.body : type.caption,
+          color: selected ? colors.primary : interactive ? colors.onSurface : colors.onSurfaceVariant,
         }}>
-        {label}
+        {text}
       </Text>
     </Pressable>
   );

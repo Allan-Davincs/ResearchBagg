@@ -7,12 +7,10 @@ export function SubjectIndex({
   items,
   value,
   onChange,
-  counts,
 }: {
   items: string[];
   value: string;
   onChange: (next: string) => void;
-  counts?: Record<string, number>;
 }) {
   const { colors, fonts } = useTheme();
 
@@ -29,14 +27,13 @@ export function SubjectIndex({
       }}>
       {items.map((item) => {
         const selected = value === item;
-        const count = counts?.[item];
         return (
           <Pressable
             key={item}
             onPress={() => onChange(item)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            accessibilityLabel={count == null ? item : `${item}, ${count} ${count === 1 ? 'paper' : 'papers'}`}
+            accessibilityLabel={item}
             style={({ pressed }) => ({
               minHeight: spacing.touch,
               justifyContent: 'flex-end',
@@ -53,11 +50,6 @@ export function SubjectIndex({
                 color: selected ? colors.onSurface : colors.onSurfaceVariant,
               }}>
               {item}
-              {count == null ? null : (
-                <Text style={{ fontFamily: fonts.body, fontSize: type.caption, color: selected ? colors.primary : colors.onSurfaceVariant }}>
-                  {`  ${count}`}
-                </Text>
-              )}
             </Text>
             <View
               style={{

@@ -1,58 +1,25 @@
-import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Image } from 'expo-image';
-import { useVideoPlayer, VideoView } from 'expo-video';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LoopBackground } from '@/components/loop-background';
 import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, spacing, type } from '@/theme/tokens';
 
-const libraryVideo = require('../../../assets/videos/welcome-library.mp4');
-const libraryPoster = require('../../../assets/images/welcome-library-poster.jpg');
+const welcomeVideo = require('../../../assets/videos/welcome-loop.mp4');
+const welcomePoster = require('../../../assets/images/welcome-loop-poster.jpg');
 
 export default function WelcomeScreen() {
   const exploreAsGuest = useSessionStore((s) => s.exploreAsGuest);
   const { fonts } = useTheme();
-  const [videoReady, setVideoReady] = useState(false);
-  const player = useVideoPlayer(libraryVideo, (instance) => {
-    instance.loop = true;
-    instance.muted = true;
-  });
-
-  useEffect(() => {
-    player.play();
-    const timer = setInterval(() => {
-      if (player.playing) {
-        setVideoReady(true);
-      }
-    }, 120);
-    return () => clearInterval(timer);
-  }, [player]);
 
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
-      <View pointerEvents="none" style={styles.stage}>
-        {videoReady ? null : (
-          <Image
-            source={libraryPoster}
-            style={styles.media}
-            contentFit="contain"
-            accessibilityLabel="University research library"
-          />
-        )}
-        <VideoView
-          player={player}
-          style={styles.media}
-          contentFit="contain"
-          nativeControls={false}
-          playsInline
-          onFirstFrameRender={() => setVideoReady(true)}
-        />
-      </View>
+      <LoopBackground video={welcomeVideo} poster={welcomePoster} label="ResearchBag catalogue loop" />
+      <View pointerEvents="none" style={styles.scrim} />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.content}>
           <View style={styles.topRow}>
@@ -81,24 +48,14 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0B2428', overflow: 'hidden' },
-  stage: {
-    position: 'absolute',
-    top: 72,
-    right: 0,
-    bottom: 148,
-    left: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  media: {
+  root: { flex: 1, backgroundColor: '#0B0C0E', overflow: 'hidden' },
+  scrim: {
     position: 'absolute',
     top: 0,
     right: 0,
     bottom: 0,
     left: 0,
-    width: '100%',
-    height: '100%',
+    backgroundColor: 'rgba(11, 12, 14, 0.28)',
   },
   safe: { flex: 1, backgroundColor: 'transparent' },
   content: {

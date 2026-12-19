@@ -50,15 +50,11 @@ export default function LabsHomeScreen() {
         <Chip label="Datasets" selected={kind === 'dataset'} onPress={() => setKind('dataset')} />
         <Chip label="Research info" selected={kind === 'research'} onPress={() => setKind('research')} />
       </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0, height: 56 }}
-        contentContainerStyle={{ gap: spacing.sm, alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md }}>
         {LABS_TOPICS.map((item) => (
           <Chip key={item} label={item} selected={topic === item} onPress={() => setTopic(item)} />
         ))}
-      </ScrollView>
+      </View>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: spacing.md, paddingBottom: 40 }}>
         {list.length === 0 ? (
           <EmptyState title="No Labs items" body="Try another topic or switch between datasets and research information." />

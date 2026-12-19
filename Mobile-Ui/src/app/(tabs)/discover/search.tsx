@@ -32,15 +32,6 @@ export default function DiscoverSearchScreen() {
     });
   }, [field, hasDataset, papers, query]);
 
-  const counts = useMemo(() => {
-    const next: Record<string, number> = { All: papers.length };
-    for (const name of FIELDS) {
-      if (name === 'All') continue;
-      next[name] = papers.filter((paper) => paper.field === name).length;
-    }
-    return next;
-  }, [papers]);
-
   const visible = query ? results : [...results].sort((a, b) => b.saves - a.saves);
 
   return (
@@ -73,7 +64,7 @@ export default function DiscoverSearchScreen() {
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, color: colors.onSurfaceVariant, marginBottom: spacing.xs }}>
         Browse by subject
       </Text>
-      <SubjectIndex items={FIELDS} value={field} onChange={setField} counts={counts} />
+      <SubjectIndex items={FIELDS} value={field} onChange={setField} />
       <Pressable
         onPress={() => setHasDataset((value) => !value)}
         accessibilityRole="button"
