@@ -31,7 +31,7 @@ export default function EditProfileScreen() {
           <Input label="Bio" value={bio} onChangeText={setBio} />
         </Card>
         <Button
-          label="Save profile →"
+          label="Save profile"
           onPress={async () => {
             if (!user) return;
             const next = { ...user, name, university, program, bio };

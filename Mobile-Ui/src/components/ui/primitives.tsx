@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, spacing } from '@/theme/tokens';
+import { radius, spacing, type } from '@/theme/tokens';
 
 export function Screen({
   children,
@@ -51,9 +51,8 @@ export function Label({ children, style }: { children: ReactNode; style?: StyleP
       style={[
         {
           fontFamily: fonts.label,
-          fontSize: 12,
-          letterSpacing: 1,
-          textTransform: 'uppercase',
+          fontSize: type.caption,
+          lineHeight: 16,
           color: colors.onSurfaceVariant,
         },
         style,
@@ -66,20 +65,20 @@ export function Label({ children, style }: { children: ReactNode; style?: StyleP
 export function Title({
   children,
   size = 'md',
-  italic,
 }: {
   children: ReactNode;
   size?: 'lg' | 'md' | 'sm';
   italic?: boolean;
 }) {
   const { colors, fonts } = useTheme();
-  const fontSize = size === 'lg' ? 28 : size === 'sm' ? 18 : 22;
+  const fontSize = size === 'lg' ? type.display : type.title;
+  const lineHeight = size === 'lg' ? 36 : 28;
   return (
     <Text
       style={{
-        fontFamily: italic ? fonts.displayItalic : fonts.display,
+        fontFamily: fonts.display,
         fontSize,
-        lineHeight: fontSize + 6,
+        lineHeight,
         color: colors.onSurface,
       }}>
       {children}
@@ -90,26 +89,43 @@ export function Title({
 export function Body({
   children,
   muted,
+  serif,
+  numberOfLines,
   style,
 }: {
   children: ReactNode;
   muted?: boolean;
+  serif?: boolean;
+  numberOfLines?: number;
   style?: StyleProp<TextStyle>;
 }) {
   const { colors, fonts } = useTheme();
   return (
     <Text
+      numberOfLines={numberOfLines}
       style={[
         {
-          fontFamily: fonts.body,
-          fontSize: 14,
-          lineHeight: 21,
+          fontFamily: serif ? fonts.displayRegular : fonts.body,
+          fontSize: type.body,
+          lineHeight: 24,
           color: muted ? colors.onSurfaceVariant : colors.onSurface,
         },
         style,
       ]}>
       {children}
     </Text>
+  );
+}
+
+export function Stat({ value, label }: { value: string | number; label: string }) {
+  const { colors, fonts } = useTheme();
+  return (
+    <View style={{ alignItems: 'center', gap: spacing.xs, flex: 1 }}>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.title, lineHeight: 28, color: colors.onSurface }}>
+        {value}
+      </Text>
+      <Label>{label}</Label>
+    </View>
   );
 }
 
@@ -123,8 +139,13 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
           borderColor: colors.outlineVariant,
           borderWidth: 1,
           borderRadius: radius.lg,
-          padding: spacing.lg,
+          padding: spacing.xl,
           gap: spacing.md,
+          shadowColor: colors.shadow,
+          shadowOpacity: 0.06,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: 4 },
+          elevation: 2,
         },
         style,
       ]}>
@@ -148,8 +169,8 @@ export function Button({
   const background =
     variant === 'primary'
       ? colors.primary
-        : variant === 'secondary'
-        ? colors.containerHigh
+      : variant === 'secondary'
+        ? colors.primarySoft
         : 'transparent';
   const color =
     variant === 'primary'
@@ -170,9 +191,7 @@ export function Button({
           opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
         },
       ]}>
-      <Text style={{ fontFamily: fonts.label, fontSize: 12, letterSpacing: 1.2, color, textTransform: 'uppercase' }}>
-        {label}
-      </Text>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color }}>{label}</Text>
     </Pressable>
   );
 }
@@ -235,7 +254,7 @@ export function Input({
           color: colors.onSurface,
           backgroundColor: colors.containerLowest,
           fontFamily: fonts.body,
-          fontSize: 14,
+          fontSize: type.body,
         }}
       />
     </View>
@@ -256,7 +275,7 @@ export function Chip({
     <Pressable
       onPress={onPress}
       style={{
-        minHeight: 36,
+        minHeight: 44,
         paddingHorizontal: spacing.md,
         borderRadius: radius.full,
         alignItems: 'center',
@@ -269,10 +288,8 @@ export function Chip({
       }}>
       <Text
         style={{
-          fontFamily: fonts.label,
-          fontSize: 11,
-          letterSpacing: 0.8,
-          textTransform: 'uppercase',
+          fontFamily: fonts.bodySemi,
+          fontSize: type.caption,
           color: selected ? colors.onPrimary : colors.onSurfaceVariant,
         }}>
         {label}
@@ -330,7 +347,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   button: {
     minHeight: spacing.touch,
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,

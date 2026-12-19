@@ -6,7 +6,7 @@ import * as WebBrowser from 'expo-web-browser';
 
 import { useProtectedAction } from '@/components/guest-gate';
 import { AppSheet } from '@/components/ui/sheet';
-import { Body, Button, Card, EmptyState, IconButton, Label, Screen, Title } from '@/components/ui/primitives';
+import { Body, Button, Card, EmptyState, IconButton, Label, Screen, Stat, Title } from '@/components/ui/primitives';
 import { StatusBadge } from '@/components/ui/badges';
 import { useAppStore } from '@/store/app-store';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -49,17 +49,14 @@ export default function DatasetDetailScreen() {
         </View>
         <Title size="lg">{item.title}</Title>
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <Card style={{ flex: 1, alignItems: 'center' }}>
-            <Label>{item.sizeLabel}</Label>
-            <Label>Size</Label>
+          <Card style={{ flex: 1, alignItems: 'center', padding: 16 }}>
+            <Stat value={item.sizeLabel ?? '—'} label="Size" />
           </Card>
-          <Card style={{ flex: 1, alignItems: 'center' }}>
-            <Label>{item.format}</Label>
-            <Label>Format</Label>
+          <Card style={{ flex: 1, alignItems: 'center', padding: 16 }}>
+            <Stat value={item.format ?? '—'} label="Format" />
           </Card>
-          <Card style={{ flex: 1, alignItems: 'center' }}>
-            <Label>{item.year}</Label>
-            <Label>Updated</Label>
+          <Card style={{ flex: 1, alignItems: 'center', padding: 16 }}>
+            <Stat value={item.year ?? '—'} label="Updated" />
           </Card>
         </View>
         <Label>Description</Label>

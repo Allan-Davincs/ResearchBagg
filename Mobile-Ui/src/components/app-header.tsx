@@ -6,7 +6,7 @@ import { IconButton, Label } from '@/components/ui/primitives';
 import { useSessionStore } from '@/store/session-store';
 import { useAppStore } from '@/store/app-store';
 import { useTheme } from '@/theme/ThemeProvider';
-import { spacing } from '@/theme/tokens';
+import { spacing, type } from '@/theme/tokens';
 
 export function BrowseHeader({ title, badge }: { title: string; badge?: string }) {
   const { colors, fonts } = useTheme();
@@ -17,7 +17,9 @@ export function BrowseHeader({ title, badge }: { title: string; badge?: string }
     <View style={{ gap: spacing.md, paddingBottom: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 22, color: colors.onSurface }}>{title}</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: type.display, lineHeight: 36, color: colors.onSurface }}>
+            {title}
+          </Text>
           {badge ? <Label>{badge}</Label> : null}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>

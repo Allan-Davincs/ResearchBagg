@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Avatar } from '@/components/ui/badges';
-import { Body, Button, Card, EmptyState, IconButton, Label, Screen, Title } from '@/components/ui/primitives';
+import { Body, Button, Card, EmptyState, IconButton, Screen, Stat, Title } from '@/components/ui/primitives';
 import { useAppStore } from '@/store/app-store';
 import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -52,9 +52,8 @@ export default function MyProfileScreen() {
               ['Published', published],
               ['Saved', saved],
             ].map(([label, value]) => (
-              <Card key={String(label)} style={{ flex: 1, alignItems: 'center' }}>
-                <Label>{String(value)}</Label>
-                <Label>{String(label)}</Label>
+              <Card key={String(label)} style={{ flex: 1, alignItems: 'center', padding: 16 }}>
+                <Stat value={value} label={String(label)} />
               </Card>
             ))}
           </View>

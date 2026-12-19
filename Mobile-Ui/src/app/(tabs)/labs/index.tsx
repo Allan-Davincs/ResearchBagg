@@ -37,7 +37,7 @@ export default function LabsHomeScreen() {
           minHeight: spacing.touch,
           borderWidth: 1,
           borderColor: colors.outlineVariant,
-          borderRadius: 10,
+          borderRadius: 12,
           paddingHorizontal: spacing.md,
           flexDirection: 'row',
           alignItems: 'center',
@@ -53,7 +53,7 @@ export default function LabsHomeScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0, height: 48 }}
+        style={{ flexGrow: 0, height: 56 }}
         contentContainerStyle={{ gap: spacing.sm, alignItems: 'center' }}>
         {LABS_TOPICS.map((item) => (
           <Chip key={item} label={item} selected={topic === item} onPress={() => setTopic(item)} />

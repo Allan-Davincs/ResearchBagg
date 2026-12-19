@@ -46,8 +46,8 @@ export default function VerifyEmailScreen() {
               borderColor: colors.outlineVariant,
               borderRadius: radius.md,
               color: colors.onSurface,
-              fontFamily: fonts.label,
-              fontSize: 22,
+              fontFamily: fonts.bodySemi,
+              fontSize: 20,
               backgroundColor: colors.containerLowest,
             }}
           />
@@ -64,7 +64,7 @@ export default function VerifyEmailScreen() {
         {error ? <Body>{error}</Body> : null}
         <View style={{ marginTop: 'auto', gap: spacing.sm }}>
           <Button
-            label="Verify email →"
+            label="Verify email"
             disabled={code.length !== 6}
             onPress={() => {
               if (!verifyEmail(code)) {

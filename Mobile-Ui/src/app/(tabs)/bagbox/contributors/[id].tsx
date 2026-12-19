@@ -71,11 +71,16 @@ export default function ContributorsScreen() {
         <Input label="Username or email" value={query} onChangeText={setQuery} placeholder="@skiprop or email" />
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
           {(['viewer', 'editor', 'admin'] as const).map((item) => (
-            <Chip key={item} label={item} selected={role === item} onPress={() => setRole(item)} />
+            <Chip
+              key={item}
+              label={item[0].toUpperCase() + item.slice(1)}
+              selected={role === item}
+              onPress={() => setRole(item)}
+            />
           ))}
         </View>
         <Button
-          label="Send invite →"
+          label="Send invite"
           onPress={() => {
             if (!query.trim()) return;
             inviteContributor(draft.id, query.trim(), role);
@@ -90,7 +95,7 @@ export default function ContributorsScreen() {
           {(['viewer', 'editor', 'admin'] as const).map((item) => (
             <Chip
               key={item}
-              label={item}
+              label={item[0].toUpperCase() + item.slice(1)}
               selected={role === item}
               onPress={() => {
                 setRole(item);
@@ -109,7 +114,7 @@ export default function ContributorsScreen() {
           </View>
         ))}
         <Button
-          label="Save permissions →"
+          label="Save permissions"
           onPress={() => {
             if (!editing) return;
             updateMember(draft.id, editing.userId, role, permissions);

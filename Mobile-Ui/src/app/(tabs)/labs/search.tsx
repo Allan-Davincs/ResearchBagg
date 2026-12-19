@@ -42,7 +42,7 @@ export default function LabsSearchScreen() {
             minHeight: spacing.touch,
             borderWidth: 1,
             borderColor: colors.outlineVariant,
-            borderRadius: 10,
+            borderRadius: 12,
             paddingHorizontal: spacing.md,
             color: colors.onSurface,
             fontFamily: fonts.body,
@@ -54,10 +54,10 @@ export default function LabsSearchScreen() {
           <Chip key={item} label={item} selected={license === item} onPress={() => setLicense(item)} />
         ))}
       </View>
-      <Label>{results.length} Labs results</Label>
+      <Label>{query ? `${results.length} Labs results` : 'Open datasets and research notes'}</Label>
       <ScrollView contentContainerStyle={{ gap: spacing.md, paddingVertical: spacing.md }}>
         {results.length === 0 ? (
-          <EmptyState title="No Labs matches" body="One source being down never hides the rest. Try a broader term." />
+          <EmptyState title="No Labs matches" body="Try a broader term or another license." />
         ) : (
           results.map((item) => <LabsCard key={item.id} item={item} />)
         )}

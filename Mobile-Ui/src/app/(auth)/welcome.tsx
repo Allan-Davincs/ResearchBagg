@@ -24,15 +24,15 @@ export default function WelcomeScreen() {
         </View>
 
         <View style={{ gap: spacing.lg }}>
-          <Label>Open research workspace</Label>
-          <Title size="lg">Bag. Read, draft, and publish your own research</Title>
+          <Label>University research library</Label>
+          <Title size="lg">Read published papers and prepare your own work</Title>
           <Body muted>
-            Browse Discover and Labs openly, or sign in to save, download PDFs, and publish from BagBox.
+            Browse Discover and Labs without an account. Sign in to save papers, download PDFs, and publish from BagBox.
           </Body>
         </View>
 
         <View style={{ gap: spacing.sm }}>
-          <Button label="Sign up →" onPress={() => router.push('/(auth)/sign-up')} />
+          <Button label="Create account" onPress={() => router.push('/(auth)/sign-up')} />
           <Button label="Log in" variant="secondary" onPress={() => router.push('/(auth)/login')} />
         </View>
       </View>

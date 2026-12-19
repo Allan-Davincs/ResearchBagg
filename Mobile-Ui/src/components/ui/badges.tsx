@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, spacing } from '@/theme/tokens';
+import { radius, spacing, type } from '@/theme/tokens';
 import type { RolePreset } from '@/types/models';
 
 export function Avatar({ initials, size = 32 }: { initials: string; size?: number }) {
@@ -18,7 +18,7 @@ export function Avatar({ initials, size = 32 }: { initials: string; size?: numbe
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <Text style={{ fontFamily: fonts.label, fontSize: 11, color: colors.onSurface }}>{initials}</Text>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, color: colors.onSurface }}>{initials}</Text>
     </View>
   );
 }
@@ -50,7 +50,7 @@ export function StatusBadge({ label, tone = 'neutral' }: { label: string; tone?:
         borderColor: colors.outlineVariant,
         alignSelf: 'flex-start',
       }}>
-      <Text style={{ fontFamily: fonts.label, fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase', color }}>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, color }}>
         {label}
       </Text>
     </View>
@@ -58,5 +58,10 @@ export function StatusBadge({ label, tone = 'neutral' }: { label: string; tone?:
 }
 
 export function RoleBadge({ role }: { role: RolePreset }) {
-  return <StatusBadge label={role} tone={role === 'owner' || role === 'admin' ? 'primary' : 'neutral'} />;
+  return (
+    <StatusBadge
+      label={role[0].toUpperCase() + role.slice(1)}
+      tone={role === 'owner' || role === 'admin' ? 'primary' : 'neutral'}
+    />
+  );
 }

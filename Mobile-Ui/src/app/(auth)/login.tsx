@@ -35,7 +35,7 @@ export default function LoginScreen() {
           <Input label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
           <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry />
         </Card>
-        <Button label="Log in →" disabled={!email.includes('@') || password.length < 8} onPress={() => finish(false)} />
+        <Button label="Log in" disabled={!email.includes('@') || password.length < 8} onPress={() => finish(false)} />
         <Button label="Use demo account" variant="secondary" onPress={() => finish(true)} />
         <Button label="Forgot password?" variant="ghost" onPress={() => router.push('/(auth)/forgot-password')} />
       </View>

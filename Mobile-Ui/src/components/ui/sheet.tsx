@@ -1,9 +1,10 @@
 import { type ReactNode } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import { IconButton } from '@/components/ui/primitives';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, spacing } from '@/theme/tokens';
+import { radius, spacing, type } from '@/theme/tokens';
 
 export function AppSheet({
   visible,
@@ -55,16 +56,14 @@ export function AppSheet({
             }}>
             <Text
               style={{
-                fontFamily: fonts.label,
-                fontSize: 12,
-                letterSpacing: 1,
-                textTransform: 'uppercase',
+                fontFamily: fonts.display,
+                fontSize: type.title,
                 color: colors.onSurface,
               }}>
               {title}
             </Text>
             <IconButton label="Close" onPress={onClose}>
-              <Text style={{ color: colors.onSurface, fontSize: 18 }}>×</Text>
+              <Ionicons name="close" size={20} color={colors.onSurface} />
             </IconButton>
           </View>
           <ScrollView contentContainerStyle={{ padding: spacing.page, gap: spacing.md }}>{children}</ScrollView>

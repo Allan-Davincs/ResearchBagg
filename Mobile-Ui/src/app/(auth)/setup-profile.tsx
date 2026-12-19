@@ -53,7 +53,7 @@ export default function SetupProfileScreen() {
             ))}
           </View>
         </Card>
-        <Button label="Save & continue →" onPress={() => finish(false)} />
+        <Button label="Save and continue" onPress={() => finish(false)} />
       </View>
     </Screen>
   );

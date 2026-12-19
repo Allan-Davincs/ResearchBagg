@@ -22,4 +22,4 @@ Then press `a` for Android, `w` for web, or scan the QR code with Expo Go.
 
 ## Design
 
-Hybrid Atlas Lab structure with a deep teal accent, light and dark mode, and English-only copy.
+Academic mobile UI with Source Serif 4 titles, Source Sans 3 body text, a deep teal accent, light and dark mode, and English-only copy.

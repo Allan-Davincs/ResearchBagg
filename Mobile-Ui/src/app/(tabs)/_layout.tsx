@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts } from '@/theme/tokens';
+import { fonts, type } from '@/theme/tokens';
 
 export default function TabsLayout() {
   const { colors } = useTheme();
@@ -22,10 +22,8 @@ export default function TabsLayout() {
           height: 64,
         },
         tabBarLabelStyle: {
-          fontFamily: fonts.label,
-          fontSize: 10,
-          letterSpacing: 0.8,
-          textTransform: 'uppercase',
+          fontFamily: fonts.bodySemi,
+          fontSize: type.caption,
         },
       }}>
       <Tabs.Screen

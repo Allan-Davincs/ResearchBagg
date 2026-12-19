@@ -1,18 +1,13 @@
 import {
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  useFonts as useInter,
-} from '@expo-google-fonts/inter';
+  SourceSans3_400Regular,
+  SourceSans3_600SemiBold,
+  useFonts as useSourceSans,
+} from '@expo-google-fonts/source-sans-3';
 import {
-  JetBrainsMono_500Medium,
-  useFonts as useMono,
-} from '@expo-google-fonts/jetbrains-mono';
-import {
-  Newsreader_400Regular,
-  Newsreader_400Regular_Italic,
-  useFonts as useNewsreader,
-} from '@expo-google-fonts/newsreader';
+  SourceSerif4_400Regular,
+  SourceSerif4_600SemiBold,
+  useFonts as useSourceSerif,
+} from '@expo-google-fonts/source-serif-4';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
@@ -35,16 +30,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
   const preference = useAppStore((s) => s.themePreference);
   const setPreference = useAppStore((s) => s.setThemePreference);
-  const [newsLoaded] = useNewsreader({
-    Newsreader_400Regular,
-    Newsreader_400Regular_Italic,
+  const [serifLoaded] = useSourceSerif({
+    SourceSerif4_400Regular,
+    SourceSerif4_600SemiBold,
   });
-  const [interLoaded] = useInter({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
+  const [sansLoaded] = useSourceSans({
+    SourceSans3_400Regular,
+    SourceSans3_600SemiBold,
   });
-  const [monoLoaded] = useMono({ JetBrainsMono_500Medium });
 
   const scheme: 'light' | 'dark' =
     preference === 'system' ? (system === 'dark' ? 'dark' : 'light') : preference;
@@ -56,9 +49,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       scheme,
       preference,
       setPreference,
-      fontsLoaded: newsLoaded && interLoaded && monoLoaded,
+      fontsLoaded: serifLoaded && sansLoaded,
     }),
-    [scheme, preference, setPreference, newsLoaded, interLoaded, monoLoaded],
+    [scheme, preference, setPreference, serifLoaded, sansLoaded],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

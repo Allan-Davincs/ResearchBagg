@@ -24,7 +24,7 @@ export default function ForgotPasswordScreen() {
           <Input label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
         </Card>
         {sent ? <Body>If that email is registered, a reset link is on the way.</Body> : null}
-        <Button label="Send reset link →" disabled={!email.includes('@')} onPress={() => setSent(true)} />
+        <Button label="Send reset link" disabled={!email.includes('@')} onPress={() => setSent(true)} />
       </View>
     </Screen>
   );

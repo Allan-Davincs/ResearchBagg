@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Avatar, StatusBadge } from '@/components/ui/badges';
 import { Body, Card, Chip, Label } from '@/components/ui/primitives';
 import { useTheme } from '@/theme/ThemeProvider';
+import { type } from '@/theme/tokens';
 import type { Draft, LabsItem, PublishedPaper } from '@/types/models';
 
 export function ResearchCard({
@@ -21,7 +22,7 @@ export function ResearchCard({
           <Chip label={paper.field} />
           <Label>{paper.publishedAt}</Label>
         </View>
-        <Text style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: colors.onSurface }}>
+        <Text style={{ fontFamily: fonts.display, fontSize: type.title, lineHeight: 28, color: colors.onSurface }}>
           {paper.title}
         </Text>
         <Body muted>{paper.abstract}</Body>
@@ -53,7 +54,7 @@ export function LabsCard({ item }: { item: LabsItem }) {
           <StatusBadge label={item.source} />
           <StatusBadge label={item.license} tone="success" />
         </View>
-        <Text style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: colors.onSurface }}>
+        <Text style={{ fontFamily: fonts.display, fontSize: type.title, lineHeight: 28, color: colors.onSurface }}>
           {item.title}
         </Text>
         <Body muted>{item.description}</Body>
@@ -70,7 +71,7 @@ export function DraftCard({ draft }: { draft: Draft }) {
     <Pressable onPress={() => router.push(`/bagbox/draft/${draft.id}`)}>
       <Card>
         <StatusBadge
-          label={draft.status}
+          label={draft.status[0].toUpperCase() + draft.status.slice(1)}
           tone={draft.status === 'ready' ? 'success' : draft.status === 'published' ? 'primary' : 'neutral'}
         />
         <Body>{draft.title || 'Untitled draft'}</Body>

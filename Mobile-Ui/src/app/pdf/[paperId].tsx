@@ -45,7 +45,9 @@ export default function PdfReaderScreen() {
       </View>
       <Card style={{ flex: 1, marginTop: spacing.md }}>
         <Title size="sm">{paper.files[0]?.name}</Title>
-        <Body muted>{pages[page]}</Body>
+        <Body muted serif>
+          {pages[page]}
+        </Body>
       </Card>
       <View style={{ flexDirection: 'row', gap: spacing.sm, paddingVertical: spacing.md }}>
         <View style={{ flex: 1 }}>

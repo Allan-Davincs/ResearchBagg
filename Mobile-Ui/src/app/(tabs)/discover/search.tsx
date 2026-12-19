@@ -43,7 +43,7 @@ export default function DiscoverSearchScreen() {
             minHeight: spacing.touch,
             borderWidth: 1,
             borderColor: colors.outlineVariant,
-            borderRadius: 10,
+            borderRadius: 12,
             paddingHorizontal: spacing.md,
             color: colors.onSurface,
             fontFamily: fonts.body,
@@ -60,12 +60,14 @@ export default function DiscoverSearchScreen() {
         ))}
         <Chip label="Has dataset" selected={hasDataset} onPress={() => setHasDataset((value) => !value)} />
       </ScrollView>
-      <Label>{results.length} matching papers</Label>
+      <Label>{query ? `${results.length} matching papers` : 'Popular research'}</Label>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: spacing.md, paddingVertical: spacing.md, paddingBottom: 40 }}>
         {results.length === 0 ? (
           <EmptyState title="No papers match" body="Try clearing a field filter or searching a broader term." />
         ) : (
-          results.map((paper) => <ResearchCard key={paper.id} paper={paper} />)
+          (query ? results : [...results].sort((a, b) => b.saves - a.saves)).map((paper) => (
+            <ResearchCard key={paper.id} paper={paper} />
+          ))
         )}
       </ScrollView>
     </Screen>

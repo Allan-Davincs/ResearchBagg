@@ -31,8 +31,14 @@ export default function SettingsScreen() {
         <Card>
           <Label>Theme</Label>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            {(['system', 'light', 'dark'] as const).map((item) => (
-              <Chip key={item} label={item} selected={preference === item} onPress={() => setPreference(item)} />
+            {(
+              [
+                ['system', 'System'],
+                ['light', 'Light'],
+                ['dark', 'Dark'],
+              ] as const
+            ).map(([value, label]) => (
+              <Chip key={value} label={label} selected={preference === value} onPress={() => setPreference(value)} />
             ))}
           </View>
         </Card>

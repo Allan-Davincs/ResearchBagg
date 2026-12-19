@@ -43,7 +43,7 @@ export default function SignUpScreen() {
           />
         </Card>
         <Button
-          label="Create account →"
+          label="Create account"
           disabled={!valid}
           onPress={() => {
             startSignUp(name.trim(), email.trim());

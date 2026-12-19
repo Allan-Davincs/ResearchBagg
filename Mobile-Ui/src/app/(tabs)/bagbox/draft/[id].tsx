@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 
-import { AvatarStack, StatusBadge } from '@/components/ui/badges';
+import { BagboxSidebar } from '@/components/bagbox-sidebar';
+import { AvatarStack } from '@/components/ui/badges';
 import { AppSheet } from '@/components/ui/sheet';
-import { Body, Button, Card, Chip, EmptyState, IconButton, Input, Label, Screen, Title } from '@/components/ui/primitives';
+import { Body, Button, Card, Chip, EmptyState, IconButton, Input, Label, Screen } from '@/components/ui/primitives';
 import { FIELDS } from '@/data/seed';
 import { getReadiness, isReadyToPublish, missingReadiness } from '@/lib/readiness';
 import { useAppStore } from '@/store/app-store';
@@ -25,13 +27,14 @@ export default function DraftWorkspaceScreen() {
   const acceptCredit = useAppStore((s) => s.acceptCredit);
   const [filesOpen, setFilesOpen] = useState(false);
   const [conflictOpen, setConflictOpen] = useState(Boolean(draft?.conflict));
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [tag, setTag] = useState('');
   const [missing, setMissing] = useState<string[]>([]);
 
   if (!draft) {
     return (
       <Screen>
-        <EmptyState title="Draft unavailable" body="You no longer have access to this workspace." />
+        <EmptyState title="Draft unavailable" body="You no longer have access to this draft." />
       </Screen>
     );
   }
@@ -51,11 +54,11 @@ export default function DraftWorkspaceScreen() {
   return (
     <Screen padded={false}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm }}>
-        <IconButton label="Back" onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={20} color={colors.onSurface} />
+        <IconButton label="Open BagBox" onPress={() => setSidebarOpen(true)}>
+          <Ionicons name="menu-outline" size={22} color={colors.onSurface} />
         </IconButton>
-        <View style={{ flex: 1 }}>
-          <Label>Draft workspace</Label>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Body numberOfLines={1}>{draft.title || 'Untitled draft'}</Body>
           <Body muted>
             {saveStatus === 'saving' ? 'Saving...' : saveStatus === 'offline' ? 'Offline, will sync' : 'Saved just now'} ·
             Edited by {draft.lastEditedBy}
@@ -64,7 +67,9 @@ export default function DraftWorkspaceScreen() {
         <IconButton label="Contributors" onPress={() => router.push(`/bagbox/contributors/${draft.id}`)}>
           <Ionicons name="people-outline" size={20} color={colors.onSurface} />
         </IconButton>
-        <Button label="Preview" variant="secondary" onPress={() => router.push(`/bagbox/preview/${draft.id}`)} />
+        <IconButton label="Preview" onPress={() => router.push(`/bagbox/preview/${draft.id}`)}>
+          <Ionicons name="eye-outline" size={20} color={colors.onSurface} />
+        </IconButton>
       </View>
 
       {!canWrite ? (
@@ -82,7 +87,7 @@ export default function DraftWorkspaceScreen() {
             onChangeText={(title) => updateDraft(draft.id, { title, lastEditedBy: 'You' })}
             placeholder="Paper title"
             placeholderTextColor={colors.onSurfaceVariant}
-            style={{ width: '100%', fontFamily: fonts.display, fontSize: 22, color: colors.onSurface }}
+            style={{ width: '100%', fontFamily: fonts.display, fontSize: 20, color: colors.onSurface }}
           />
           <TextInput
             value={draft.abstract}
@@ -91,7 +96,7 @@ export default function DraftWorkspaceScreen() {
             onChangeText={(abstract) => updateDraft(draft.id, { abstract, lastEditedBy: 'You' })}
             placeholder="Abstract"
             placeholderTextColor={colors.onSurfaceVariant}
-            style={{ minHeight: 90, fontFamily: fonts.body, fontSize: 14, color: colors.onSurfaceVariant }}
+            style={{ minHeight: 90, fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.onSurfaceVariant }}
           />
         </Card>
 
@@ -163,7 +168,7 @@ export default function DraftWorkspaceScreen() {
               {file.name} · {file.sizeLabel}
             </Body>
           ))}
-          <Button label="Add supporting files →" variant="secondary" onPress={() => setFilesOpen(true)} />
+          <Button label="Add supporting files" variant="secondary" onPress={() => setFilesOpen(true)} />
         </Card>
 
         <Card>
@@ -213,7 +218,7 @@ export default function DraftWorkspaceScreen() {
             router.push(`/bagbox/preview/${draft.id}`);
           }}>
           <Button
-            label="Publish paper →"
+            label="Publish paper"
             disabled={!isReadyToPublish(draft) || !draft.myPermissions.publish}
             onPress={() => router.push(`/bagbox/preview/${draft.id}`)}
           />
@@ -242,6 +247,23 @@ export default function DraftWorkspaceScreen() {
         <Button label="Keep theirs" variant="secondary" onPress={() => resolveConflict(draft.id, 'theirs')} />
         <Button label="Compare" variant="ghost" onPress={() => undefined} />
       </AppSheet>
+
+      <Modal visible={sidebarOpen} animationType="fade" transparent onRequestClose={() => setSidebarOpen(false)}>
+        <View style={{ flex: 1, backgroundColor: colors.overlay, alignItems: 'center' }}>
+          <View
+            style={{
+              flex: 1,
+              width: '100%',
+              maxWidth: Platform.OS === 'web' ? 430 : undefined,
+              flexDirection: 'row',
+            }}>
+            <SafeAreaView style={{ width: '86%', backgroundColor: colors.background }}>
+              <BagboxSidebar selectedDraftId={draft.id} onClose={() => setSidebarOpen(false)} />
+            </SafeAreaView>
+            <Pressable style={{ flex: 1 }} onPress={() => setSidebarOpen(false)} />
+          </View>
+        </View>
+      </Modal>
     </Screen>
   );
 }

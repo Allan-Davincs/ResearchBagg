@@ -42,7 +42,7 @@ export default function PreviewScreen() {
         </Card>
         <Label>Abstract</Label>
         <Body muted>{draft.abstract}</Body>
-        <Button label="Publish paper →" onPress={() => setConfirm(true)} />
+        <Button label="Publish paper" onPress={() => setConfirm(true)} />
       </ScrollView>
       <AppSheet visible={confirm} title="Publish confirmation" onClose={() => setConfirm(false)}>
         <Body>

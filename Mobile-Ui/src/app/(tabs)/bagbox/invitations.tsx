@@ -44,7 +44,7 @@ export default function InvitationsScreen() {
                     <Button label="Decline" variant="secondary" onPress={() => respondInvite(invite.id, 'declined')} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Button label="Accept →" onPress={() => respondInvite(invite.id, 'accepted')} />
+                    <Button label="Accept" onPress={() => respondInvite(invite.id, 'accepted')} />
                   </View>
                 </View>
               ) : null}

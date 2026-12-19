@@ -55,7 +55,7 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#0B0C0D' }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#F7F5F0' }}>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <View

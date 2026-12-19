@@ -70,7 +70,7 @@ function nextId(prefix: string) {
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
-  themePreference: 'system',
+  themePreference: 'light',
   papers: PAPERS,
   drafts: DRAFTS,
   invites: INVITES,

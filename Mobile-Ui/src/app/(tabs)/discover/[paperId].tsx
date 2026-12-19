@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useProtectedAction } from '@/components/guest-gate';
 import { Avatar } from '@/components/ui/badges';
 import { AppSheet } from '@/components/ui/sheet';
-import { Body, Button, Card, Chip, EmptyState, IconButton, Label, Screen, Title } from '@/components/ui/primitives';
+import { Body, Button, Card, Chip, EmptyState, IconButton, Label, Screen, Stat, Title } from '@/components/ui/primitives';
 import { useAppStore } from '@/store/app-store';
 import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -81,9 +81,8 @@ export default function ResearchDetailScreen() {
             ['Saves', paper.saves],
             ['Comments', paper.comments],
           ].map(([label, value]) => (
-            <Card key={String(label)} style={{ flex: 1, alignItems: 'center' }}>
-              <Label>{String(value)}</Label>
-              <Label>{String(label)}</Label>
+            <Card key={String(label)} style={{ flex: 1, alignItems: 'center', padding: 16 }}>
+              <Stat value={value} label={String(label)} />
             </Card>
           ))}
         </View>
@@ -94,7 +93,7 @@ export default function ResearchDetailScreen() {
             <Chip key={tag} label={tag} />
           ))}
         </View>
-        <Button label="Read in-app →" onPress={() => router.push(`/pdf/${paper.id}`)} />
+        <Button label="Read in app" onPress={() => router.push(`/pdf/${paper.id}`)} />
         <Button
           label="Download PDF"
           variant="secondary"
@@ -135,7 +134,7 @@ export default function ResearchDetailScreen() {
             minHeight: spacing.touch,
             borderWidth: 1,
             borderColor: colors.outlineVariant,
-            borderRadius: 10,
+            borderRadius: 12,
             paddingHorizontal: spacing.md,
             color: colors.onSurface,
             fontFamily: fonts.body,
