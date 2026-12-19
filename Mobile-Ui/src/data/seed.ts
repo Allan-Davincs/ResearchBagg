@@ -134,7 +134,7 @@ export const PAPERS: PublishedPaper[] = [
     authors: [{ id: 'user-priya', name: 'Priya Nair', university: 'IIT Madras', initials: 'PN' }],
     publishedAt: 'Dec 08, 2026',
     views: 288,
-    saves: 68,
+    saves: 184,
     comments: 4,
     files: [{ id: 'file-mesh-pdf', name: 'Nair_Mesh_Relays.pdf', sizeLabel: '1.8 MB', kind: 'pdf' }],
     pdfPages: pages('Decentralized mesh routing for disaster-zone SMS relays'),

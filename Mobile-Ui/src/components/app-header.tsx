@@ -8,19 +8,36 @@ import { useAppStore } from '@/store/app-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing, type } from '@/theme/tokens';
 
-export function BrowseHeader({ title, badge }: { title: string; badge?: string }) {
+export function BrowseHeader({
+  title,
+  badge,
+  kicker,
+  ruled,
+}: {
+  title: string;
+  badge?: string;
+  kicker?: string;
+  ruled?: boolean;
+}) {
   const { colors, fonts } = useTheme();
   const status = useSessionStore((s) => s.status);
   const unread = useAppStore((s) => s.notifications.some((item) => !item.read));
 
   return (
-    <View style={{ gap: spacing.md, paddingBottom: spacing.md }}>
+    <View style={{ gap: spacing.sm, paddingBottom: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: type.display, lineHeight: 36, color: colors.onSurface }}>
-            {title}
-          </Text>
-          {badge ? <Label>{badge}</Label> : null}
+        <View style={{ flex: 1, gap: 2 }}>
+          {kicker ? (
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, lineHeight: 16, color: colors.primary }}>
+              {kicker}
+            </Text>
+          ) : null}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            <Text style={{ fontFamily: fonts.display, fontSize: type.display, lineHeight: 36, color: colors.onSurface }}>
+              {title}
+            </Text>
+            {badge ? <Label>{badge}</Label> : null}
+          </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           {status === 'signedIn' ? (
@@ -47,6 +64,12 @@ export function BrowseHeader({ title, badge }: { title: string; badge?: string }
           )}
         </View>
       </View>
+      {ruled ? (
+        <View style={{ gap: 3 }}>
+          <View style={{ height: 1, backgroundColor: colors.onSurface }} />
+          <View style={{ height: 1, backgroundColor: colors.outlineVariant }} />
+        </View>
+      ) : null}
     </View>
   );
 }
