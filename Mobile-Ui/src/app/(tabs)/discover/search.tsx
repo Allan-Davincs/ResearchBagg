@@ -1,14 +1,17 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ResearchCard } from '@/components/cards';
+import {
+  DiscoverFilterButton,
+  DiscoverFilterSheet,
+  filterSummary,
+} from '@/components/discover-filters';
 import { DiscoverSearchBar } from '@/components/discover-search-bar';
-import { SubjectIndex } from '@/components/subject-index';
 import { useProtectedAction } from '@/components/guest-gate';
 import { EmptyState, IconButton, Screen } from '@/components/ui/primitives';
-import { FIELDS } from '@/data/seed';
 import { useAppStore } from '@/store/app-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing, type } from '@/theme/tokens';
@@ -22,6 +25,7 @@ export default function DiscoverSearchScreen() {
   const [query, setQuery] = useState('');
   const [field, setField] = useState('All');
   const [hasDataset, setHasDataset] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
 
   const results = useMemo(() => {
     return papers.filter((paper) => {
@@ -34,6 +38,8 @@ export default function DiscoverSearchScreen() {
   }, [field, hasDataset, papers, query]);
 
   const visible = query ? results : [...results].sort((a, b) => b.saves - a.saves);
+  const active = field !== 'All' || hasDataset;
+  const summary = filterSummary(field, undefined, hasDataset);
 
   return (
     <Screen>
@@ -45,39 +51,16 @@ export default function DiscoverSearchScreen() {
           <DiscoverSearchBar value={query} onChangeText={setQuery} autoFocus showActions={false} />
         </View>
       </View>
-      <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, color: colors.onSurfaceVariant, marginBottom: spacing.xs }}>
-        Browse by subject
-      </Text>
-      <SubjectIndex items={FIELDS} value={field} onChange={setField} />
-      <Pressable
-        onPress={() => setHasDataset((value) => !value)}
-        accessibilityRole="button"
-        accessibilityState={{ selected: hasDataset }}
-        style={({ pressed }) => ({
-          minHeight: spacing.touch,
-          marginTop: spacing.sm,
-          borderWidth: 1,
-          borderColor: hasDataset ? colors.primary : colors.outlineVariant,
-          backgroundColor: hasDataset ? colors.primarySoft : pressed ? colors.containerHigh : colors.container,
-          borderRadius: 12,
-          paddingHorizontal: spacing.md,
-          justifyContent: 'center',
-        })}>
-        <Text
-          style={{
-            fontFamily: hasDataset ? fonts.bodySemi : fonts.body,
-            fontSize: type.body,
-            color: hasDataset ? colors.primary : colors.onSurface,
-          }}>
-          {hasDataset ? 'Showing papers with a dataset' : 'Only papers with a dataset'}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md }}>
+        <DiscoverFilterButton active={active} onPress={() => setFilterOpen(true)} />
+        <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: type.caption, color: colors.onSurfaceVariant }}>
+          {query
+            ? `${visible.length} ${visible.length === 1 ? 'matching title' : 'matching titles'}`
+            : `${visible.length} ${visible.length === 1 ? 'title' : 'titles'} · Popular in the catalogue`}
+          {summary ? ` · ${summary}` : ''}
         </Text>
-      </Pressable>
-      <Text style={{ fontFamily: fonts.body, fontSize: type.caption, color: colors.onSurfaceVariant, marginTop: spacing.sm }}>
-        {query
-          ? `${visible.length} ${visible.length === 1 ? 'matching title' : 'matching titles'}`
-          : `${visible.length} ${visible.length === 1 ? 'title' : 'titles'} · Popular in the catalogue`}
-      </Text>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: spacing.md, paddingVertical: spacing.md, paddingBottom: 40 }}>
+      </View>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: spacing.md, paddingBottom: 40 }}>
         {visible.length === 0 ? (
           <EmptyState title="No papers match" body="Try clearing a field filter or searching a broader term." />
         ) : (
@@ -95,6 +78,18 @@ export default function DiscoverSearchScreen() {
           ))
         )}
       </ScrollView>
+      <DiscoverFilterSheet
+        visible={filterOpen}
+        field={field}
+        hasDataset={hasDataset}
+        onField={setField}
+        onHasDataset={setHasDataset}
+        onClear={() => {
+          setField('All');
+          setHasDataset(false);
+        }}
+        onClose={() => setFilterOpen(false)}
+      />
     </Screen>
   );
 }

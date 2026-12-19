@@ -1,12 +1,17 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
+
 import { ResearchCard } from '@/components/cards';
+import {
+  DiscoverFilterButton,
+  DiscoverFilterSheet,
+  filterSummary,
+  type DiscoverSort,
+} from '@/components/discover-filters';
 import { DiscoverSearchBar } from '@/components/discover-search-bar';
 import { useProtectedAction } from '@/components/guest-gate';
-import { SubjectIndex } from '@/components/subject-index';
 import { EmptyState, OfflineBanner, Screen, Skeleton } from '@/components/ui/primitives';
-import { FIELDS } from '@/data/seed';
 import { useAppStore } from '@/store/app-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing, type } from '@/theme/tokens';
@@ -18,7 +23,8 @@ export default function DiscoverScreen() {
   const protect = useProtectedAction();
   const { colors, fonts } = useTheme();
   const [field, setField] = useState('All');
-  const [tab, setTab] = useState<'latest' | 'trending'>('latest');
+  const [tab, setTab] = useState<DiscoverSort>('latest');
+  const [filterOpen, setFilterOpen] = useState(false);
 
   const query = useQuery({
     queryKey: ['discover', papers.length],
@@ -36,58 +42,20 @@ export default function DiscoverScreen() {
       : filtered;
   }, [field, query.data, tab]);
 
+  const active = field !== 'All' || tab !== 'latest';
+  const summary = filterSummary(field, tab);
+
   return (
     <Screen>
       <DiscoverSearchBar />
-
-      <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, color: colors.onSurfaceVariant, marginBottom: spacing.xs }}>
-        Browse by subject
-      </Text>
-      <SubjectIndex items={FIELDS} value={field} onChange={setField} />
-
-      <View
-        style={{
-          flexDirection: 'row',
-          backgroundColor: colors.containerHigh,
-          borderRadius: 12,
-          padding: 4,
-          marginTop: spacing.md,
-          marginBottom: spacing.sm,
-        }}>
-        {(['latest', 'trending'] as const).map((item) => {
-          const selected = tab === item;
-          return (
-            <Pressable
-              key={item}
-              onPress={() => setTab(item)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              style={({ pressed }) => ({
-                flex: 1,
-                minHeight: spacing.touch,
-                borderRadius: 10,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: selected ? colors.container : pressed ? colors.primarySoft : 'transparent',
-              })}>
-              <Text
-                style={{
-                  fontFamily: selected ? fonts.display : fonts.bodySemi,
-                  fontSize: type.body,
-                  color: selected ? colors.primary : colors.onSurfaceVariant,
-                }}>
-                {item === 'latest' ? 'Latest' : 'Trending'}
-              </Text>
-            </Pressable>
-          );
-        })}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md }}>
+        <DiscoverFilterButton active={active} onPress={() => setFilterOpen(true)} />
+        <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: type.caption, color: colors.onSurfaceVariant }}>
+          {query.isLoading
+            ? 'Opening the catalogue'
+            : `${list.length} ${list.length === 1 ? 'title' : 'titles'}${summary ? ` · ${summary}` : ''}`}
+        </Text>
       </View>
-
-      <Text style={{ fontFamily: fonts.body, fontSize: type.caption, color: colors.onSurfaceVariant, marginBottom: spacing.md }}>
-        {query.isLoading
-          ? 'Opening the catalogue'
-          : `${list.length} ${list.length === 1 ? 'title' : 'titles'} · ${field === 'All' ? 'All subjects' : field} · ${tab === 'latest' ? 'Latest' : 'Trending'}`}
-      </Text>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: spacing.md, paddingBottom: 40 }}>
         <OfflineBanner visible={false} />
@@ -113,6 +81,19 @@ export default function DiscoverScreen() {
           ))
         )}
       </ScrollView>
+
+      <DiscoverFilterSheet
+        visible={filterOpen}
+        field={field}
+        sort={tab}
+        onField={setField}
+        onSort={setTab}
+        onClear={() => {
+          setField('All');
+          setTab('latest');
+        }}
+        onClose={() => setFilterOpen(false)}
+      />
     </Screen>
   );
 }
