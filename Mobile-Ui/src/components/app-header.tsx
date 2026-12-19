@@ -1,4 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -8,13 +9,13 @@ import { useAppStore } from '@/store/app-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing, type } from '@/theme/tokens';
 
+const appIcon = require('../../assets/images/icon.png');
+
 export function BrowseHeader({
   title,
-  badge,
   kicker,
 }: {
   title: string;
-  badge?: string;
   kicker?: string;
 }) {
   const { colors, fonts } = useTheme();
@@ -31,10 +32,15 @@ export function BrowseHeader({
             </Text>
           ) : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            <Image
+              source={appIcon}
+              style={{ width: 36, height: 36, borderRadius: 8 }}
+              contentFit="cover"
+              accessibilityLabel="ResearchBag"
+            />
             <Text style={{ fontFamily: fonts.display, fontSize: type.display, lineHeight: 36, color: colors.onSurface }}>
               {title}
             </Text>
-            {badge ? <Label>{badge}</Label> : null}
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>

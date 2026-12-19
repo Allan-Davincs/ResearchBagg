@@ -11,6 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSegments } from 'expo-router';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, spacing, type } from '@/theme/tokens';
@@ -25,11 +26,16 @@ export function Screen({
   padded?: boolean;
 }) {
   const { colors } = useTheme();
+  const segments = useSegments();
+  const nestedTabScreen = segments[0] === '(tabs)' && segments.length > 2;
+  const outsideTabs = segments[0] !== '(tabs)';
   const content = (
     <View style={[styles.flex, padded && { paddingHorizontal: spacing.page }]}>{children}</View>
   );
   return (
-    <SafeAreaView style={[styles.flex, { backgroundColor: colors.background }]} edges={['top']}>
+    <SafeAreaView
+      style={[styles.flex, { backgroundColor: colors.background }]}
+      edges={nestedTabScreen || outsideTabs ? ['top', 'bottom'] : ['top']}>
       {scroll ? (
         <ScrollView
           contentContainerStyle={{ paddingBottom: 120 }}

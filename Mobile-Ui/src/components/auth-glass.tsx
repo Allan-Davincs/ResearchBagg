@@ -18,44 +18,30 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing, type } from '@/theme/tokens';
 
-const LIGHT = {
-  background: '#EAF3FB',
-  ink: '#1B2A4A',
-  muted: '#7A8BA3',
-  field: 'rgba(255,255,255,0.62)',
-  fieldBorder: 'rgba(255,255,255,0.92)',
-  tile: 'rgba(255,255,255,0.55)',
-  button: '#2F6FE0',
-  buttonPressed: '#245FCB',
-  orbA: 'rgba(126,182,240,0.55)',
-  orbB: 'rgba(168,208,245,0.7)',
-  orbC: 'rgba(255,255,255,0.55)',
-  check: '#2F6FE0',
-};
-
-const DARK = {
-  background: '#0E1726',
-  ink: '#F4F7FB',
-  muted: '#9AABC2',
-  field: 'rgba(24,38,62,0.78)',
-  fieldBorder: 'rgba(148,176,214,0.28)',
-  tile: 'rgba(28,44,70,0.72)',
-  button: '#4C86F0',
-  buttonPressed: '#3B74DC',
-  orbA: 'rgba(56,112,196,0.42)',
-  orbB: 'rgba(78,132,206,0.28)',
-  orbC: 'rgba(36,58,92,0.7)',
-  check: '#7AABF5',
-};
-
 export function useAuthGlass() {
-  const { scheme } = useTheme();
-  return scheme === 'dark' ? DARK : LIGHT;
+  const { colors, scheme } = useTheme();
+  return {
+    background: colors.background,
+    ink: colors.onSurface,
+    muted: colors.onSurfaceVariant,
+    field: colors.container,
+    fieldBorder: colors.outlineVariant,
+    tile: colors.container,
+    button: colors.primary,
+    buttonPressed: colors.primaryContainer,
+    buttonText: colors.onPrimary,
+    orbA: scheme === 'dark' ? 'rgba(128,213,203,0.16)' : 'rgba(0,92,85,0.12)',
+    orbB: scheme === 'dark' ? 'rgba(15,118,110,0.28)' : 'rgba(15,118,110,0.10)',
+    orbC: colors.containerHigh,
+    check: colors.primary,
+    checkMark: colors.onPrimary,
+    shadow: colors.shadow,
+  };
 }
 
 export function AuthGlassScreen({ children }: { children: ReactNode }) {
   const glass = useAuthGlass();
-  const { scheme, setPreference } = useTheme();
+  const { scheme, setPreference, fonts } = useTheme();
 
   return (
     <View style={[styles.root, { backgroundColor: glass.background }]}>
@@ -86,7 +72,7 @@ export function AuthGlassScreen({ children }: { children: ReactNode }) {
             contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
-            <View style={[styles.logoTile, { backgroundColor: glass.tile, borderColor: glass.fieldBorder }]}>
+            <View style={[styles.logoTile, { backgroundColor: glass.tile, borderColor: glass.fieldBorder, shadowColor: glass.shadow }]}>
               <Image
                 source={require('../../assets/images/icon.png')}
                 style={{ width: 64, height: 64, borderRadius: 16 }}
@@ -94,6 +80,9 @@ export function AuthGlassScreen({ children }: { children: ReactNode }) {
                 accessibilityLabel="ResearchBag"
               />
             </View>
+            <Text style={{ fontFamily: fonts.display, fontSize: type.title, lineHeight: 28, color: glass.ink, textAlign: 'center' }}>
+              ResearchBag
+            </Text>
             {children}
           </ScrollView>
         </KeyboardAvoidingView>
@@ -194,7 +183,7 @@ export function AuthGlassButton({
           opacity: disabled ? 0.5 : 1,
         },
       ]}>
-      <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: '#FFFFFF' }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: glass.buttonText }}>{label}</Text>
     </Pressable>
   );
 }
@@ -225,7 +214,7 @@ export function AuthGlassCheckRow({
               borderColor: checked ? glass.check : glass.muted,
             },
           ]}>
-          {checked ? <Ionicons name="checkmark" size={14} color="#FFFFFF" /> : null}
+          {checked ? <Ionicons name="checkmark" size={14} color={glass.checkMark} /> : null}
         </View>
         <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: glass.ink }}>{label}</Text>
       </Pressable>
@@ -308,6 +297,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   scroll: {
+    flexGrow: 1,
+    justifyContent: 'center',
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xxl,
     alignItems: 'stretch',
@@ -322,8 +313,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: spacing.sm,
-    shadowColor: '#2F6FE0',
-    shadowOpacity: 0.16,
+    shadowOpacity: 0.12,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
     elevation: 4,
@@ -337,7 +327,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    shadowColor: '#1B2A4A',
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
@@ -356,8 +345,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: spacing.sm,
-    shadowColor: '#2F6FE0',
-    shadowOpacity: 0.28,
+    shadowOpacity: 0.2,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
     elevation: 4,

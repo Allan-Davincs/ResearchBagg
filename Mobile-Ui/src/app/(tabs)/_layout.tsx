@@ -1,4 +1,4 @@
-import { Tabs } from 'expo-router';
+import { Tabs, useSegments } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { BagboxTabIcon } from '@/components/bagbox-tab-icon';
@@ -10,6 +10,8 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const status = useSessionStore((s) => s.status);
   const openGuestSheet = useSessionStore((s) => s.openGuestSheet);
+  const segments = useSegments();
+  const showTabBar = segments[0] === '(tabs)' && segments.length === 2;
 
   return (
     <Tabs
@@ -17,14 +19,16 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.onSurfaceVariant,
-        tabBarStyle: {
-          backgroundColor: colors.background,
-          borderTopWidth: 0,
-          borderTopColor: 'transparent',
-          elevation: 0,
-          shadowOpacity: 0,
-          height: 64,
-        },
+        tabBarStyle: showTabBar
+          ? {
+              backgroundColor: colors.background,
+              borderTopWidth: 0,
+              borderTopColor: 'transparent',
+              elevation: 0,
+              shadowOpacity: 0,
+              height: 64,
+            }
+          : { display: 'none', height: 0 },
         tabBarLabelStyle: {
           fontFamily: fonts.bodySemi,
           fontSize: type.caption,
@@ -48,9 +52,7 @@ export default function TabsLayout() {
         name="bagbox"
         options={{
           title: 'BagBox',
-          tabBarIcon: ({ color, size, focused }) => (
-            <BagboxTabIcon color={String(color)} size={size} focused={focused} />
-          ),
+          tabBarIcon: ({ color, size }) => <BagboxTabIcon color={String(color)} size={size} />,
         }}
         listeners={{
           tabPress: (event) => {

@@ -50,7 +50,7 @@ export default function LabsPaperScreen() {
         <Card>
           <Label>Source</Label>
           <Body>{item.sourceFull}</Body>
-          <Body muted>{item.license}</Body>
+          <StatusBadge label={item.license} tone="success" />
         </Card>
         <Button label="Open original" variant="secondary" onPress={() => WebBrowser.openBrowserAsync(item.originalUrl)} />
         <Button

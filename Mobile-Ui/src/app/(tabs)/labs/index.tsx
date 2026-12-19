@@ -30,7 +30,7 @@ export default function LabsHomeScreen() {
 
   return (
     <Screen>
-      <BrowseHeader title="Labs" badge="Open data" />
+      <BrowseHeader title="Labs" />
       <Pressable
         onPress={() => router.push('/labs/search')}
         style={{

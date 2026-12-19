@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
   },
-  actions: { gap: spacing.sm },
+  actions: { flex: 1, justifyContent: 'center', gap: spacing.sm },
   primary: {
     minHeight: spacing.touch,
     borderRadius: radius.md,
