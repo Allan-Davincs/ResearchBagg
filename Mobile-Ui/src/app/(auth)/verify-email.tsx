@@ -36,7 +36,8 @@ export default function VerifyEmailScreen() {
             value={code}
             onChangeText={(value) => setCode(value.replace(/[^0-9]/g, '').slice(0, 6))}
             keyboardType="numeric"
-            placeholder="123456"
+            placeholder="000000"
+            accessibilityLabel="Verification code"
             placeholderTextColor={colors.onSurfaceVariant}
             style={{
               minHeight: 56,
@@ -68,7 +69,7 @@ export default function VerifyEmailScreen() {
             disabled={code.length !== 6}
             onPress={() => {
               if (!verifyEmail(code)) {
-                setError('That code does not match. Try 123456.');
+                setError('That code does not match. Check the email and try again.');
                 return;
               }
               router.push('/(auth)/setup-profile');

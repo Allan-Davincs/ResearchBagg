@@ -268,7 +268,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       saves: 0,
       comments: 0,
       files: [draft.mainPdf, ...draft.supportingFiles],
-      pdfPages: [draft.title, draft.abstract, 'Published from BagBox. In-app reader uses this mock document.'],
+      pdfPages: [draft.title, draft.abstract, 'Published from BagBox. This is the in-app reader preview of the PDF.'],
       ownerId: draft.ownerId,
       hasDataset: draft.labsSources.length > 0 || draft.supportingFiles.length > 0,
     };

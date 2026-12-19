@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -19,7 +19,7 @@ import { spacing } from '@/theme/tokens';
 import type { CommentItem } from '@/types/models';
 
 export default function ResearchDetailScreen() {
-  const { paperId } = useLocalSearchParams<{ paperId: string; comments?: string }>();
+  const { paperId, comments } = useLocalSearchParams<{ paperId: string; comments?: string }>();
   const { colors } = useTheme();
   const paper = useAppStore((s) => s.papers.find((item) => item.id === paperId));
   const commentsAll = useAppStore((s) => s.comments);
@@ -38,9 +38,16 @@ export default function ResearchDetailScreen() {
   const [reportOpen, setReportOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [replyTo, setReplyTo] = useState<CommentItem | null>(null);
+  const composerRef = useRef<TextInput>(null);
 
   const roots = commentItems.filter((item) => !item.parentId);
   const repliesFor = (id: string) => commentItems.filter((item) => item.parentId === id);
+
+  useEffect(() => {
+    if (comments !== '1' || status !== 'signedIn') return;
+    const timer = setTimeout(() => composerRef.current?.focus(), 250);
+    return () => clearTimeout(timer);
+  }, [comments, status]);
 
   if (!paper) {
     return (
@@ -80,9 +87,13 @@ export default function ResearchDetailScreen() {
           <Ionicons name="flag-outline" size={20} color={colors.onSurface} />
         </IconButton>
       </View>
-      <ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
         <View style={{ paddingHorizontal: spacing.page, gap: spacing.md, paddingBottom: spacing.md }}>
-          <Pressable onPress={() => router.push(`/authors/${paper.authors[0]?.id}`)} style={{ flexDirection: 'row', gap: spacing.md }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={paper.authors[0]?.name ?? 'Author'}
+            onPress={() => router.push(`/authors/${paper.authors[0]?.id}`)}
+            style={{ flexDirection: 'row', gap: spacing.md }}>
             <Avatar initials={paper.authors[0]?.initials ?? 'RB'} size={48} />
             <View style={{ flex: 1 }}>
               <Body>{paper.authors.map((author) => author.name).join(', ')}</Body>
@@ -128,7 +139,9 @@ export default function ResearchDetailScreen() {
               onPress: () => {
                 if (status !== 'signedIn') {
                   protect({ type: 'comment', targetId: paper.id, returnTo: `/discover/${paper.id}?comments=1` }, () => undefined);
+                  return;
                 }
+                composerRef.current?.focus();
               },
             },
             {
@@ -148,6 +161,7 @@ export default function ResearchDetailScreen() {
           <Body>Comments</Body>
           {status === 'signedIn' && user ? (
             <LinkedInCommentComposer
+              ref={composerRef}
               initials={user.initials}
               value={draft}
               onChangeText={setDraft}
@@ -157,6 +171,8 @@ export default function ResearchDetailScreen() {
             />
           ) : (
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Sign in to add a comment"
               onPress={() =>
                 protect({ type: 'comment', targetId: paper.id, returnTo: `/discover/${paper.id}?comments=1` }, () => undefined)
               }

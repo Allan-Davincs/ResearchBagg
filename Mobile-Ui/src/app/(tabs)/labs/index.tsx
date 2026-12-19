@@ -33,6 +33,8 @@ export default function LabsHomeScreen() {
       <BrowseHeader title="Labs" />
       <Pressable
         onPress={() => router.push('/labs/search')}
+        accessibilityRole="button"
+        accessibilityLabel="Search datasets, DOIs, registries"
         style={{
           minHeight: spacing.touch,
           borderWidth: 1,

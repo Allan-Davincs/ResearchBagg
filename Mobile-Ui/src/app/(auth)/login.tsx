@@ -12,12 +12,15 @@ import {
 } from '@/components/auth-glass';
 import { useSessionStore } from '@/store/session-store';
 
+const loginVideo = require('../../../assets/videos/login-library-loop.mp4');
+const loginPoster = require('../../../assets/images/login-library-poster.jpg');
+
 export default function LoginScreen() {
   const login = useSessionStore((s) => s.login);
   const loginDemo = useSessionStore((s) => s.loginDemo);
   const consumePendingAction = useSessionStore((s) => s.consumePendingAction);
-  const [email, setEmail] = useState('amara.osei@mak.ac.ug');
-  const [password, setPassword] = useState('research1');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
 
   const finish = async (demo = false) => {
@@ -28,7 +31,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <AuthGlassScreen>
+    <AuthGlassScreen video={loginVideo} poster={loginPoster} backgroundLabel="Library reading room">
       <AuthGlassTitle title="Welcome back" subtitle="Sign in to continue" />
       <AuthGlassField
         icon="person-outline"

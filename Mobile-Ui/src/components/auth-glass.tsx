@@ -15,6 +15,7 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LoopBackground } from '@/components/loop-background';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing, type } from '@/theme/tokens';
 
@@ -39,29 +40,54 @@ export function useAuthGlass() {
   };
 }
 
-export function AuthGlassScreen({ children }: { children: ReactNode }) {
+export function AuthGlassScreen({
+  children,
+  video,
+  poster,
+  backgroundLabel,
+}: {
+  children: ReactNode;
+  video?: number;
+  poster?: number;
+  backgroundLabel?: string;
+}) {
   const glass = useAuthGlass();
   const { scheme, fonts } = useTheme();
+  const hasVideo = video != null && poster != null;
 
   return (
     <View style={[styles.root, { backgroundColor: glass.background }]}>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <View pointerEvents="none" style={styles.orbLayer}>
-        <View style={[styles.orb, styles.orbTopLeft, { backgroundColor: glass.orbA }]} />
-        <View style={[styles.orb, styles.orbTopRight, { backgroundColor: glass.orbB }]} />
-        <View style={[styles.orb, styles.orbMidRight, { backgroundColor: glass.orbC }]} />
-        <View style={[styles.orb, styles.orbBottomLeft, { backgroundColor: glass.orbB }]} />
-      </View>
+      <StatusBar style={hasVideo ? 'light' : scheme === 'dark' ? 'light' : 'dark'} />
+      {hasVideo ? (
+        <>
+          <LoopBackground video={video} poster={poster} label={backgroundLabel ?? 'ResearchBag background'} />
+          <View
+            pointerEvents="none"
+            style={[
+              styles.scrim,
+              { backgroundColor: scheme === 'dark' ? 'rgba(23,22,20,0.62)' : 'rgba(247,245,240,0.72)' },
+            ]}
+          />
+        </>
+      ) : (
+        <View pointerEvents="none" style={styles.orbLayer}>
+          <View style={[styles.orb, styles.orbTopLeft, { backgroundColor: glass.orbA }]} />
+          <View style={[styles.orb, styles.orbTopRight, { backgroundColor: glass.orbB }]} />
+          <View style={[styles.orb, styles.orbMidRight, { backgroundColor: glass.orbC }]} />
+          <View style={[styles.orb, styles.orbBottomLeft, { backgroundColor: glass.orbB }]} />
+        </View>
+      )}
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.header}>
           <Pressable
+            accessibilityRole="button"
             accessibilityLabel="Back"
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/welcome'))}
             style={styles.iconHit}>
             <Ionicons name="chevron-back" size={22} color={glass.ink} />
           </Pressable>
         </View>
-        <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <ScrollView
             contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"
@@ -131,10 +157,13 @@ export function AuthGlassField({
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={glass.muted}
+        accessibilityLabel={placeholder}
         secureTextEntry={secureTextEntry ? hidden : false}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
         autoCorrect={false}
+        autoComplete={secureTextEntry ? 'password' : keyboardType === 'email-address' ? 'email' : 'name'}
+        textContentType={secureTextEntry ? 'password' : keyboardType === 'email-address' ? 'emailAddress' : 'name'}
         style={{
           flex: 1,
           minHeight: spacing.touch,
@@ -145,6 +174,7 @@ export function AuthGlassField({
       />
       {secureTextEntry ? (
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
           onPress={() => setHidden((value) => !value)}
           style={styles.eye}>
@@ -170,6 +200,9 @@ export function AuthGlassButton({
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(disabled) }}
       style={({ pressed }) => [
         styles.button,
         {
@@ -212,7 +245,7 @@ export function AuthGlassCheckRow({
         </View>
         <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: glass.ink }}>{label}</Text>
       </Pressable>
-      <Pressable onPress={onAction} style={styles.textHit}>
+      <Pressable accessibilityRole="button" accessibilityLabel={actionLabel} onPress={onAction} style={styles.textHit}>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: glass.button }}>{actionLabel}</Text>
       </Pressable>
     </View>
@@ -233,7 +266,7 @@ export function AuthGlassFooter({
   return (
     <View style={styles.footer}>
       <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: glass.muted }}>{prompt}</Text>
-      <Pressable onPress={onAction} style={[styles.textHit, { paddingLeft: spacing.xs }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={actionLabel} onPress={onAction} style={[styles.textHit, { paddingLeft: spacing.xs }]}>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: glass.button }}>{actionLabel}</Text>
       </Pressable>
     </View>
@@ -254,7 +287,7 @@ export function AuthGlassTextButton({ label, onPress }: { label: string; onPress
   const glass = useAuthGlass();
   const { fonts } = useTheme();
   return (
-    <Pressable onPress={onPress} style={styles.textButton}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.textButton}>
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: glass.button }}>{label}</Text>
     </Pressable>
   );
@@ -263,6 +296,13 @@ export function AuthGlassTextButton({ label, onPress }: { label: string; onPress
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
   safe: { flex: 1 },
+  scrim: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
   orbLayer: { ...StyleSheet.absoluteFill },
   orb: { position: 'absolute', borderRadius: 999 },
   orbTopLeft: { width: 220, height: 220, top: -70, left: -80 },

@@ -16,6 +16,7 @@ export default function PdfReaderScreen() {
   const { colors } = useTheme();
   const protect = useProtectedAction();
   const [page, setPage] = useState(0);
+  const [downloaded, setDownloaded] = useState(false);
 
   if (!paper) {
     return (
@@ -44,6 +45,7 @@ export default function PdfReaderScreen() {
         <Body muted serif>
           {pages[page]}
         </Body>
+        {downloaded ? <Body muted>PDF saved to this device.</Body> : null}
       </Card>
       <View style={{ flexDirection: 'row', gap: spacing.sm, paddingTop: spacing.md }}>
         <View style={{ flex: 1 }}>
@@ -64,7 +66,7 @@ export default function PdfReaderScreen() {
             label: 'Download',
             icon: 'download-outline',
             onPress: () =>
-              protect({ type: 'download', targetId: paper.id, returnTo: `/pdf/${paper.id}` }, () => undefined),
+              protect({ type: 'download', targetId: paper.id, returnTo: `/pdf/${paper.id}` }, () => setDownloaded(true)),
           },
           {
             key: 'comment',

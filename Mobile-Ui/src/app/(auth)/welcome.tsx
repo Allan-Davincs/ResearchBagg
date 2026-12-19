@@ -24,6 +24,8 @@ export default function WelcomeScreen() {
         <View style={styles.content}>
           <View style={styles.topRow}>
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Explore as guest"
               onPress={async () => {
                 await exploreAsGuest();
                 router.replace('/(tabs)/discover');
@@ -34,10 +36,18 @@ export default function WelcomeScreen() {
           </View>
 
           <View style={styles.actions}>
-            <Pressable onPress={() => router.push('/(auth)/sign-up')} style={styles.primary}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Create account"
+              onPress={() => router.push('/(auth)/sign-up')}
+              style={styles.primary}>
               <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: '#FFFFFF' }}>Create account</Text>
             </Pressable>
-            <Pressable onPress={() => router.push('/(auth)/login')} style={styles.secondary}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Log in"
+              onPress={() => router.push('/(auth)/login')}
+              style={styles.secondary}>
               <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: '#F4F1EA' }}>Log in</Text>
             </Pressable>
           </View>

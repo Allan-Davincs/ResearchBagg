@@ -1,5 +1,6 @@
 import { Tabs, useSegments } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BagboxTabIcon } from '@/components/bagbox-tab-icon';
 import { useSessionStore } from '@/store/session-store';
@@ -11,6 +12,7 @@ export default function TabsLayout() {
   const status = useSessionStore((s) => s.status);
   const openGuestSheet = useSessionStore((s) => s.openGuestSheet);
   const segments = useSegments();
+  const insets = useSafeAreaInsets();
   const showTabBar = segments[0] === '(tabs)' && segments.length === 2;
 
   return (
@@ -26,7 +28,8 @@ export default function TabsLayout() {
               borderTopColor: 'transparent',
               elevation: 0,
               shadowOpacity: 0,
-              height: 64,
+              height: 64 + insets.bottom,
+              paddingBottom: insets.bottom,
             }
           : { display: 'none', height: 0 },
         tabBarLabelStyle: {

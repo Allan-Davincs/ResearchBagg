@@ -6,7 +6,7 @@ import { ResearchCard } from '@/components/cards';
 import { DiscoverFilterButton, DiscoverFilterSheet, type DiscoverSort } from '@/components/discover-filters';
 import { DiscoverSearchBar } from '@/components/discover-search-bar';
 import { useProtectedAction } from '@/components/guest-gate';
-import { EmptyState, OfflineBanner, Screen, Skeleton } from '@/components/ui/primitives';
+import { EmptyState, Screen, Skeleton } from '@/components/ui/primitives';
 import { useAppStore } from '@/store/app-store';
 import { spacing } from '@/theme/tokens';
 
@@ -45,7 +45,6 @@ export default function DiscoverScreen() {
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: spacing.md, paddingBottom: 40 }}>
-        <OfflineBanner visible={false} />
         {query.isLoading ? (
           <>
             <Skeleton />

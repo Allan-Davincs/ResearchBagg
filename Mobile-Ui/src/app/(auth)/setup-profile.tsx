@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,9 +42,14 @@ export default function SetupProfileScreen() {
       <LoopBackground video={getStartedVideo} poster={getStartedPoster} label="ResearchBag get started loop" />
       <View pointerEvents="none" style={styles.scrim} />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-            <Pressable onPress={() => finish(true)} style={{ minHeight: spacing.touch, justifyContent: 'center', paddingHorizontal: spacing.sm }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Skip"
+              onPress={() => finish(true)}
+              style={{ minHeight: spacing.touch, justifyContent: 'center', paddingHorizontal: spacing.sm }}>
               <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: '#F4F1EA' }}>Skip</Text>
             </Pressable>
           </View>
@@ -72,6 +77,7 @@ export default function SetupProfileScreen() {
           </Card>
           <Button label="Save and continue" onPress={() => finish(false)} />
         </ScrollView>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </View>
   );

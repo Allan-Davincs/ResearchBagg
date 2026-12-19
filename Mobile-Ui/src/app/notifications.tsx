@@ -29,6 +29,8 @@ export default function NotificationsScreen() {
           notifications.map((item) => (
             <Pressable
               key={item.id}
+              accessibilityRole="button"
+              accessibilityLabel={item.title}
               onPress={() => {
                 markRead(item.id);
                 router.push(item.href as never);

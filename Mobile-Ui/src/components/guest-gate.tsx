@@ -14,10 +14,18 @@ export function GuestGateSheet() {
         Create a free ResearchBag account to download PDFs, save papers, comment, or publish your own work.
       </Body>
       <Button
-        label="Sign in or create account"
+        label="Sign in"
         onPress={() => {
           close();
           router.push('/(auth)/login');
+        }}
+      />
+      <Button
+        label="Create account"
+        variant="secondary"
+        onPress={() => {
+          close();
+          router.push('/(auth)/sign-up');
         }}
       />
     </AppSheet>

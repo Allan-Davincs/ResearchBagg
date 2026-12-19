@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -29,6 +30,7 @@ export function LinkedInActionBar({
         <Pressable
           key={action.key}
           onPress={action.onPress}
+          accessibilityRole="button"
           accessibilityLabel={action.label}
           style={{
             flex: 1,
@@ -56,21 +58,21 @@ export function LinkedInActionBar({
   );
 }
 
-export function LinkedInCommentComposer({
-  initials,
-  value,
-  onChangeText,
-  placeholder,
-  onSubmit,
-  submitLabel,
-}: {
+export const LinkedInCommentComposer = forwardRef<TextInput, {
   initials: string;
   value: string;
   onChangeText: (value: string) => void;
   placeholder: string;
   onSubmit: () => void;
   submitLabel: string;
-}) {
+}>(function LinkedInCommentComposer({
+  initials,
+  value,
+  onChangeText,
+  placeholder,
+  onSubmit,
+  submitLabel,
+}, ref) {
   const { colors, fonts } = useTheme();
   const canPost = value.trim().length > 0;
   return (
@@ -78,10 +80,12 @@ export function LinkedInCommentComposer({
       <Avatar initials={initials} size={36} />
       <View style={{ flex: 1, gap: spacing.sm }}>
         <TextInput
+          ref={ref}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor={colors.onSurfaceVariant}
+          accessibilityLabel={placeholder}
           multiline
           style={{
             minHeight: spacing.touch,
@@ -98,10 +102,12 @@ export function LinkedInCommentComposer({
         />
         {canPost ? (
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={submitLabel}
             onPress={onSubmit}
             style={{
               alignSelf: 'flex-end',
-              minHeight: 36,
+              minHeight: spacing.touch,
               paddingHorizontal: spacing.md,
               borderRadius: radius.full,
               backgroundColor: colors.primary,
@@ -114,7 +120,7 @@ export function LinkedInCommentComposer({
       </View>
     </View>
   );
-}
+});
 
 export function LinkedInComment({
   comment,
@@ -180,12 +186,20 @@ function CommentBubble({
           <Body>{comment.body}</Body>
         </View>
         <View style={{ flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.sm }}>
-          <Pressable onPress={() => onLike(comment.id)} style={{ minHeight: 32, justifyContent: 'center' }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Like ${comment.author}`}
+            onPress={() => onLike(comment.id)}
+            style={{ minHeight: spacing.touch, justifyContent: 'center' }}>
             <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, color: colors.onSurfaceVariant }}>
               Like{comment.likes ? ` · ${comment.likes}` : ''}
             </Text>
           </Pressable>
-          <Pressable onPress={() => onReply(comment)} style={{ minHeight: 32, justifyContent: 'center' }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Reply to ${comment.author}`}
+            onPress={() => onReply(comment)}
+            style={{ minHeight: spacing.touch, justifyContent: 'center' }}>
             <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, color: colors.onSurfaceVariant }}>Reply</Text>
           </Pressable>
         </View>

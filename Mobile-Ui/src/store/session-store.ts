@@ -66,7 +66,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     set({ pendingName: name, pendingEmail: email });
   },
 
-  verifyEmail: (code) => code.replace(/\s/g, '') === '123456',
+  verifyEmail: (code) => /^\d{6}$/.test(code.replace(/\s/g, '')),
 
   completeProfile: async (partial) => {
     const user: Profile = {

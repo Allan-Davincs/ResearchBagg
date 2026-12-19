@@ -1,5 +1,7 @@
 import { type ReactNode } from 'react';
 import {
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -36,16 +38,18 @@ export function Screen({
     <SafeAreaView
       style={[styles.flex, { backgroundColor: colors.background }]}
       edges={nestedTabScreen || outsideTabs ? ['top', 'bottom'] : ['top']}>
-      {scroll ? (
-        <ScrollView
-          contentContainerStyle={{ paddingBottom: 120 }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
-          {content}
-        </ScrollView>
-      ) : (
-        content
-      )}
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {scroll ? (
+          <ScrollView
+            contentContainerStyle={{ paddingBottom: 120 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}>
+            {content}
+          </ScrollView>
+        ) : (
+          content
+        )}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -215,6 +219,7 @@ export function IconButton({
 }) {
   return (
     <Pressable
+      accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       style={styles.iconButton}
@@ -250,6 +255,7 @@ export function Input({
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={colors.onSurfaceVariant}
+        accessibilityLabel={label}
         secureTextEntry={secureTextEntry}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}

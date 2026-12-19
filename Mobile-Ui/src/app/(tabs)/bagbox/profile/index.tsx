@@ -19,7 +19,12 @@ export default function MyProfileScreen() {
   if (!user) {
     return (
       <Screen>
-        <EmptyState title="Profile unavailable" body="Sign in to manage your researcher profile." />
+        <EmptyState
+          title="Profile unavailable"
+          body="Sign in to manage your researcher profile."
+          action="Sign in"
+          onPress={() => router.push('/(auth)/login')}
+        />
       </Screen>
     );
   }

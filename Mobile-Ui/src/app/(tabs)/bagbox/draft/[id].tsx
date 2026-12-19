@@ -87,6 +87,7 @@ export default function DraftWorkspaceScreen() {
             onChangeText={(title) => updateDraft(draft.id, { title, lastEditedBy: 'You' })}
             placeholder="Paper title"
             placeholderTextColor={colors.onSurfaceVariant}
+            accessibilityLabel="Paper title"
             style={{ width: '100%', fontFamily: fonts.display, fontSize: 20, color: colors.onSurface }}
           />
           <TextInput
@@ -96,6 +97,7 @@ export default function DraftWorkspaceScreen() {
             onChangeText={(abstract) => updateDraft(draft.id, { abstract, lastEditedBy: 'You' })}
             placeholder="Abstract"
             placeholderTextColor={colors.onSurfaceVariant}
+            accessibilityLabel="Abstract"
             style={{ minHeight: 90, fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.onSurfaceVariant }}
           />
         </Card>
@@ -205,7 +207,9 @@ export default function DraftWorkspaceScreen() {
       </ScrollView>
 
       <View style={{ padding: spacing.page }}>
-        <Pressable
+        <Button
+          label="Publish paper"
+          disabled={!isReadyToPublish(draft) || !draft.myPermissions.publish}
           onPress={() => {
             if (!draft.myPermissions.publish) {
               setMissing(['Publish permission']);
@@ -216,13 +220,8 @@ export default function DraftWorkspaceScreen() {
               return;
             }
             router.push(`/bagbox/preview/${draft.id}`);
-          }}>
-          <Button
-            label="Publish paper"
-            disabled={!isReadyToPublish(draft) || !draft.myPermissions.publish}
-            onPress={() => router.push(`/bagbox/preview/${draft.id}`)}
-          />
-        </Pressable>
+          }}
+        />
       </View>
 
       <AppSheet visible={filesOpen} title="Add files" onClose={() => setFilesOpen(false)}>
@@ -245,7 +244,6 @@ export default function DraftWorkspaceScreen() {
         <Body>Theirs: {draft.conflict?.theirs}</Body>
         <Button label="Keep mine" onPress={() => resolveConflict(draft.id, 'mine')} />
         <Button label="Keep theirs" variant="secondary" onPress={() => resolveConflict(draft.id, 'theirs')} />
-        <Button label="Compare" variant="ghost" onPress={() => undefined} />
       </AppSheet>
 
       <Modal visible={sidebarOpen} animationType="fade" transparent onRequestClose={() => setSidebarOpen(false)}>

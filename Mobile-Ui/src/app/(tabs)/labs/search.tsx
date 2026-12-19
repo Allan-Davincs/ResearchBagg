@@ -37,6 +37,8 @@ export default function LabsSearchScreen() {
           onChangeText={setQuery}
           placeholder="Search datasets, DOIs, registries"
           placeholderTextColor={colors.onSurfaceVariant}
+          accessibilityLabel="Search datasets, DOIs, registries"
+          autoFocus
           style={{
             flex: 1,
             minHeight: spacing.touch,

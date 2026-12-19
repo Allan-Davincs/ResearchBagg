@@ -14,9 +14,6 @@ export default function SettingsScreen() {
   const logout = useSessionStore((s) => s.logout);
   const prefs = useAppStore((s) => s.notificationPrefs);
   const setPref = useAppStore((s) => s.setNotificationPref);
-  const setSaveStatus = useAppStore((s) => s.setSaveStatus);
-  const saveStatus = useAppStore((s) => s.saveStatus);
-
   return (
     <Screen>
       <IconButton label="Back" onPress={() => router.back()}>
@@ -57,14 +54,6 @@ export default function SettingsScreen() {
               <Switch value={prefs[key]} onValueChange={(value) => setPref(key, value)} />
             </View>
           ))}
-        </Card>
-        <Card>
-          <Label>Mock connectivity</Label>
-          <Button
-            label={saveStatus === 'offline' ? 'Go online' : 'Simulate offline'}
-            variant="secondary"
-            onPress={() => setSaveStatus(saveStatus === 'offline' ? 'saved' : 'offline')}
-          />
         </Card>
         <Button
           label="Log out"

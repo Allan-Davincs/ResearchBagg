@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/ui/primitives';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -18,6 +19,7 @@ export function AppSheet({
   children: ReactNode;
 }) {
   const { colors, fonts } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <Pressable
@@ -37,7 +39,7 @@ export function AppSheet({
             backgroundColor: colors.container,
             borderTopLeftRadius: radius.xl,
             borderTopRightRadius: radius.xl,
-            paddingBottom: spacing.xl,
+            paddingBottom: spacing.xl + insets.bottom,
           }}>
           <View style={{ alignItems: 'center', paddingTop: spacing.sm }}>
             <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.outlineVariant }} />

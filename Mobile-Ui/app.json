@@ -12,6 +12,9 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "tz.researchbag.app",
+      "versionCode": 1,
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#0F1112",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

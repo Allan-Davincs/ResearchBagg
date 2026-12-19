@@ -76,7 +76,7 @@ export const AUTHORS: Profile[] = [
 ];
 
 const pages = (title: string) => [
-  `${title}\n\nAbstract excerpt and introduction for in-app reading. This sample document stands in for the published PDF while the mobile UI is mock-backed.`,
+  `${title}\n\nAbstract excerpt and introduction for in-app reading of the published PDF.`,
   'Section 2.1 · Sync architecture\n\nEach clinic tablet stores a compiled 48 KB decision graph locally. Transitions resolve without server round-trips, and delta packets queue until a usable GSM window appears.',
   'Section 3 · Results\n\nMedian triage completion dropped by 38% without continuous connectivity. Protocol adherence remained at 99.2% across 14 rural clinics.',
   'Appendix · Tables\n\nTable 1 compares cloud vs offline median intake time and sync payload size for the same clinic shift.',

@@ -11,6 +11,9 @@ import {
 } from '@/components/auth-glass';
 import { useSessionStore } from '@/store/session-store';
 
+const signUpVideo = require('../../../assets/videos/signup-courtyard-loop.mp4');
+const signUpPoster = require('../../../assets/images/signup-courtyard-poster.jpg');
+
 export default function SignUpScreen() {
   const startSignUp = useSessionStore((s) => s.startSignUp);
   const [name, setName] = useState('');
@@ -19,8 +22,8 @@ export default function SignUpScreen() {
   const valid = name.trim().length > 1 && email.includes('@') && password.length >= 8;
 
   return (
-    <AuthGlassScreen>
-      <AuthGlassTitle title="Create your account" subtitle="A 6-digit code will be sent to your email. Use 123456 in this mock build." />
+    <AuthGlassScreen video={signUpVideo} poster={signUpPoster} backgroundLabel="University courtyard">
+      <AuthGlassTitle title="Create your account" subtitle="A 6-digit code will be sent to your email." />
       <AuthGlassField
         icon="person-outline"
         value={name}
