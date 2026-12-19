@@ -1,23 +1,19 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ResearchCard } from '@/components/cards';
-import {
-  DiscoverFilterButton,
-  DiscoverFilterSheet,
-  filterSummary,
-} from '@/components/discover-filters';
+import { DiscoverFilterButton, DiscoverFilterSheet } from '@/components/discover-filters';
 import { DiscoverSearchBar } from '@/components/discover-search-bar';
 import { useProtectedAction } from '@/components/guest-gate';
 import { EmptyState, IconButton, Screen } from '@/components/ui/primitives';
 import { useAppStore } from '@/store/app-store';
 import { useTheme } from '@/theme/ThemeProvider';
-import { spacing, type } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 
 export default function DiscoverSearchScreen() {
-  const { colors, fonts } = useTheme();
+  const { colors } = useTheme();
   const papers = useAppStore((s) => s.papers);
   const saved = useAppStore((s) => s.saved);
   const toggleSavePaper = useAppStore((s) => s.toggleSavePaper);
@@ -39,7 +35,6 @@ export default function DiscoverSearchScreen() {
 
   const visible = query ? results : [...results].sort((a, b) => b.saves - a.saves);
   const active = field !== 'All' || hasDataset;
-  const summary = filterSummary(field, undefined, hasDataset);
 
   return (
     <Screen>
@@ -51,14 +46,8 @@ export default function DiscoverSearchScreen() {
           <DiscoverSearchBar value={query} onChangeText={setQuery} autoFocus showActions={false} />
         </View>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md }}>
         <DiscoverFilterButton active={active} onPress={() => setFilterOpen(true)} />
-        <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: type.caption, color: colors.onSurfaceVariant }}>
-          {query
-            ? `${visible.length} ${visible.length === 1 ? 'matching title' : 'matching titles'}`
-            : `${visible.length} ${visible.length === 1 ? 'title' : 'titles'} · Popular in the catalogue`}
-          {summary ? ` · ${summary}` : ''}
-        </Text>
       </View>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: spacing.md, paddingBottom: 40 }}>
         {visible.length === 0 ? (

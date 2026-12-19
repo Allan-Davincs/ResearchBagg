@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
+import { BagboxTabIcon } from '@/components/bagbox-tab-icon';
 import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, type } from '@/theme/tokens';
@@ -47,7 +48,9 @@ export default function TabsLayout() {
         name="bagbox"
         options={{
           title: 'BagBox',
-          tabBarIcon: ({ color, size }) => <Ionicons name="file-tray-outline" size={size} color={String(color)} />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <BagboxTabIcon color={String(color)} size={size} focused={focused} />
+          ),
         }}
         listeners={{
           tabPress: (event) => {

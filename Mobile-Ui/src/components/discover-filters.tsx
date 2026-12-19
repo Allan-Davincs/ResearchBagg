@@ -9,15 +9,6 @@ import { spacing, type } from '@/theme/tokens';
 
 export type DiscoverSort = 'latest' | 'trending';
 
-export function filterSummary(field: string, sort?: DiscoverSort, hasDataset?: boolean) {
-  const parts = [
-    field === 'All' ? null : field,
-    sort === 'trending' ? 'Trending' : sort === 'latest' ? 'Latest' : null,
-    hasDataset ? 'Has dataset' : null,
-  ].filter(Boolean);
-  return parts.length ? parts.join(' · ') : null;
-}
-
 export function DiscoverFilterButton({
   active,
   onPress,
