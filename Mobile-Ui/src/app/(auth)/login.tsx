@@ -4,16 +4,15 @@ import { router } from 'expo-router';
 import {
   AuthGlassButton,
   AuthGlassCheckRow,
+  AuthGlassDivider,
   AuthGlassField,
   AuthGlassFooter,
+  AuthGlassGoogleButton,
   AuthGlassScreen,
   AuthGlassTextButton,
   AuthGlassTitle,
 } from '@/components/auth-glass';
 import { useSessionStore } from '@/store/session-store';
-
-const loginVideo = require('../../../assets/videos/login-library-loop.mp4');
-const loginPoster = require('../../../assets/images/login-library-poster.jpg');
 
 export default function LoginScreen() {
   const login = useSessionStore((s) => s.login);
@@ -31,7 +30,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <AuthGlassScreen video={loginVideo} poster={loginPoster} backgroundLabel="Library reading room">
+    <AuthGlassScreen>
       <AuthGlassTitle title="Welcome back" subtitle="Sign in to continue" />
       <AuthGlassField
         icon="person-outline"
@@ -60,6 +59,8 @@ export default function LoginScreen() {
         disabled={!email.includes('@') || password.length < 8}
         onPress={() => finish(false)}
       />
+      <AuthGlassDivider />
+      <AuthGlassGoogleButton label="Sign in with Google" onPress={() => finish(true)} />
       <AuthGlassTextButton label="Use demo account" onPress={() => finish(true)} />
       <AuthGlassFooter
         prompt="Need an account?"

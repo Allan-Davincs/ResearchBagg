@@ -2,7 +2,7 @@ import { Tabs, useSegments } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BAGBOX_GREEN, BagboxTabIcon } from '@/components/bagbox-tab-icon';
+import { BagboxTabIcon } from '@/components/bagbox-tab-icon';
 import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, type } from '@/theme/tokens';
@@ -56,7 +56,7 @@ export default function TabsLayout() {
         options={{
           title: 'BagBox',
           tabBarIcon: ({ focused, color, size }) => (
-            <BagboxTabIcon color={focused ? BAGBOX_GREEN : String(color)} size={size} />
+            <BagboxTabIcon color={focused ? colors.onSurface : String(color)} size={size} />
           ),
         }}
         listeners={{

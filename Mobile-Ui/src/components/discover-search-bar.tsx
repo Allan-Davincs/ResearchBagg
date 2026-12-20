@@ -9,7 +9,7 @@ import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing, type } from '@/theme/tokens';
 
-const appIcon = require('../../assets/images/icon.png');
+const appIcon = require('../../assets/images/icon-mark.png');
 
 export function DiscoverSearchBar({
   value,
@@ -71,8 +71,9 @@ export function DiscoverSearchBar({
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md }}>
       <Image
         source={appIcon}
-        style={{ width: 36, height: 36, borderRadius: 8 }}
-        contentFit="cover"
+        style={{ width: 36, height: 36 }}
+        contentFit="contain"
+        tintColor={colors.onSurface}
         accessibilityLabel="ResearchBag"
       />
       {editable ? (

@@ -52,7 +52,7 @@ export default function WelcomeScreen() {
   const pager = useRef<ScrollView>(null);
   const [index, setIndex] = useState(0);
   const pageWidth = Math.min(width, 430);
-  const visualHeight = Math.min(Math.max(height * 0.54, 300), 520);
+  const visualHeight = Math.min(Math.max(height * 0.48, 280), 460);
   const last = index === pages.length - 1;
 
   useEffect(() => {
@@ -97,9 +97,9 @@ export default function WelcomeScreen() {
                 <Text
                   style={{
                     fontFamily: fonts.display,
-                    fontSize: type.display,
-                    lineHeight: 36,
-                    color: '#1C1917',
+                    fontSize: 32,
+                    lineHeight: 40,
+                    color: '#111111',
                     textAlign: 'center',
                   }}>
                   {page.title}
@@ -107,10 +107,11 @@ export default function WelcomeScreen() {
                 <Text
                   style={{
                     fontFamily: fonts.body,
-                    fontSize: type.body,
-                    lineHeight: 24,
-                    color: '#5C574F',
+                    fontSize: 18,
+                    lineHeight: 28,
+                    color: '#3A3A3A',
                     textAlign: 'center',
+                    maxWidth: 320,
                   }}>
                   {page.body}
                 </Text>
@@ -125,7 +126,7 @@ export default function WelcomeScreen() {
             accessibilityLabel="Skip"
             onPress={skip}
             style={({ pressed }) => [styles.skip, pressed && styles.pressed]}>
-            <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: '#5C574F' }}>Skip</Text>
+            <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: '#5F5F5F' }}>Skip</Text>
           </Pressable>
 
           <View style={styles.dots}>
@@ -158,7 +159,7 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#F7F5F0' },
+  root: { flex: 1, backgroundColor: '#FFFFFF' },
   safe: { flex: 1 },
   pager: { flex: 1 },
   page: { flex: 1, paddingHorizontal: spacing.page },
@@ -166,13 +167,14 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     borderRadius: radius.xl,
     overflow: 'hidden',
-    backgroundColor: '#F7F5F0',
+    backgroundColor: '#FFFFFF',
   },
   copy: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
+    paddingTop: spacing.lg,
     paddingHorizontal: spacing.md,
   },
   footer: {
@@ -203,11 +205,11 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#D5CFC5',
+    backgroundColor: '#D4D4D4',
   },
   dotActive: {
     width: 22,
-    backgroundColor: '#005C55',
+    backgroundColor: '#111111',
   },
   next: {
     minWidth: 72,
@@ -216,7 +218,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#005C55',
+    backgroundColor: '#111111',
   },
   nextLast: {
     minWidth: 124,

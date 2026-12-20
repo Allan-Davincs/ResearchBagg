@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,7 +8,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { BagboxSidebar } from '@/components/bagbox-sidebar';
 import { AvatarStack } from '@/components/ui/badges';
 import { AppSheet } from '@/components/ui/sheet';
-import { Body, Button, Card, Chip, EmptyState, IconButton, Input, Label, Screen } from '@/components/ui/primitives';
+import { EmptyState, Screen } from '@/components/ui/primitives';
 import { FIELDS } from '@/data/seed';
 import { getReadiness, isReadyToPublish, missingReadiness } from '@/lib/readiness';
 import { useAppStore } from '@/store/app-store';
@@ -17,7 +17,7 @@ import { spacing } from '@/theme/tokens';
 
 export default function DraftWorkspaceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { colors, fonts } = useTheme();
+  const { colors, fonts, scheme } = useTheme();
   const draft = useAppStore((s) => s.drafts.find((item) => item.id === id));
   const saveStatus = useAppStore((s) => s.saveStatus);
   const updateDraft = useAppStore((s) => s.updateDraft);
@@ -30,6 +30,13 @@ export default function DraftWorkspaceScreen() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [tag, setTag] = useState('');
   const [missing, setMissing] = useState<string[]>([]);
+
+  const ink = colors.onSurface;
+  const muted = colors.onSurfaceVariant;
+  const page = scheme === 'dark' ? '#0D0D0D' : '#F4F5F7';
+  const card = colors.background;
+  const line = colors.outlineVariant;
+  const fieldFill = scheme === 'dark' ? '#161616' : '#FFFFFF';
 
   if (!draft) {
     return (
@@ -51,199 +58,301 @@ export default function DraftWorkspaceScreen() {
     attachMainPdf(draft.id, file.name, `${Math.max(1, Math.round((file.size ?? 1200000) / 1024))} KB`);
   };
 
+  const addTag = () => {
+    if (!canWrite || !tag.trim()) return;
+    updateDraft(draft.id, { tags: [...draft.tags, tag.trim()] });
+    setTag('');
+  };
+
   return (
     <Screen padded={false}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm }}>
-        <IconButton label="Open BagBox" onPress={() => setSidebarOpen(true)}>
-          <Ionicons name="menu-outline" size={22} color={colors.onSurface} />
-        </IconButton>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Body numberOfLines={1}>{draft.title || 'Untitled draft'}</Body>
-          <Body muted>
-            {saveStatus === 'saving' ? 'Saving...' : saveStatus === 'offline' ? 'Offline, will sync' : 'Saved just now'} ·
-            Edited by {draft.lastEditedBy}
-          </Body>
+      <View style={{ flex: 1, backgroundColor: page }}>
+        <View style={[styles.header, { backgroundColor: card, borderBottomColor: line }]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open BagBox"
+            onPress={() => setSidebarOpen(true)}
+            style={styles.iconHit}>
+            <Ionicons name="menu-outline" size={24} color={ink} />
+          </Pressable>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 18, color: ink }}>
+              {draft.title || 'Untitled draft'}
+            </Text>
+            <Text numberOfLines={1} style={{ fontFamily: fonts.body, fontSize: 13, color: muted }}>
+              {saveStatus === 'saving' ? 'Saving...' : saveStatus === 'offline' ? 'Offline, will sync' : 'Saved just now'} ·
+              Edited by {draft.lastEditedBy}
+            </Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Contributors"
+            onPress={() => router.push(`/bagbox/contributors/${draft.id}`)}
+            style={styles.iconHit}>
+            <Ionicons name="people-outline" size={22} color={ink} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Preview"
+            onPress={() => router.push(`/bagbox/preview/${draft.id}`)}
+            style={styles.iconHit}>
+            <Ionicons name="eye-outline" size={22} color={ink} />
+          </Pressable>
         </View>
-        <IconButton label="Contributors" onPress={() => router.push(`/bagbox/contributors/${draft.id}`)}>
-          <Ionicons name="people-outline" size={20} color={colors.onSurface} />
-        </IconButton>
-        <IconButton label="Preview" onPress={() => router.push(`/bagbox/preview/${draft.id}`)}>
-          <Ionicons name="eye-outline" size={20} color={colors.onSurface} />
-        </IconButton>
-      </View>
 
-      {!canWrite ? (
-        <View style={{ padding: spacing.page }}>
-          <Body muted>Read-only. Ask the owner for write access if you need to edit this draft.</Body>
+        {!canWrite ? (
+          <View style={{ paddingHorizontal: spacing.page, paddingTop: spacing.md }}>
+            <Text style={{ fontFamily: fonts.body, fontSize: 14, color: muted }}>
+              Read-only. Ask the owner for write access if you need to edit this draft.
+            </Text>
+          </View>
+        ) : null}
+
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
+          <View style={[styles.card, { backgroundColor: card, borderColor: line }]}>
+            <Text style={[styles.section, { fontFamily: fonts.bodySemi, color: ink }]}>Title and abstract</Text>
+            <Text style={[styles.fieldLabel, { fontFamily: fonts.bodySemi, color: ink }]}>Paper title</Text>
+            <TextInput
+              value={draft.title}
+              editable={canWrite}
+              onChangeText={(title) => updateDraft(draft.id, { title, lastEditedBy: 'You' })}
+              placeholder="Untitled Paper Title"
+              placeholderTextColor={muted}
+              accessibilityLabel="Paper title"
+              style={[styles.input, { fontFamily: fonts.body, color: ink, borderColor: line, backgroundColor: fieldFill }]}
+            />
+            <Text style={[styles.fieldLabel, { fontFamily: fonts.bodySemi, color: ink }]}>Abstract</Text>
+            <TextInput
+              value={draft.abstract}
+              editable={canWrite}
+              multiline
+              onChangeText={(abstract) => updateDraft(draft.id, { abstract, lastEditedBy: 'You' })}
+              placeholder="Enter paper abstract..."
+              placeholderTextColor={muted}
+              accessibilityLabel="Abstract"
+              style={[
+                styles.input,
+                styles.abstract,
+                { fontFamily: fonts.body, color: ink, borderColor: line, backgroundColor: fieldFill },
+              ]}
+            />
+          </View>
+
+          <View style={[styles.card, { backgroundColor: card, borderColor: line }]}>
+            <Text style={[styles.section, { fontFamily: fonts.bodySemi, color: ink }]}>Field and tags</Text>
+            <View style={styles.chips}>
+              {FIELDS.filter((field) => field !== 'All').map((field) => {
+                const selected = draft.field === field;
+                return (
+                  <Pressable
+                    key={field}
+                    accessibilityRole="button"
+                    accessibilityLabel={field}
+                    accessibilityState={{ selected }}
+                    onPress={() => canWrite && updateDraft(draft.id, { field })}
+                    style={[
+                      styles.chip,
+                      {
+                        backgroundColor: selected ? ink : scheme === 'dark' ? '#242424' : '#EEF0F3',
+                      },
+                    ]}>
+                    {selected ? <Ionicons name="checkmark" size={14} color={card} /> : null}
+                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: selected ? card : ink }}>{field}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            {draft.tags.length > 0 ? (
+              <View style={styles.chips}>
+                {draft.tags.map((item) => (
+                  <Pressable
+                    key={item}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove tag ${item}`}
+                    onPress={() => canWrite && updateDraft(draft.id, { tags: draft.tags.filter((tagName) => tagName !== item) })}
+                    style={[styles.chip, { backgroundColor: ink }]}>
+                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: card }}>{item}</Text>
+                    <Ionicons name="close" size={14} color={card} />
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+            {canWrite ? (
+              <>
+                <Text style={[styles.fieldLabel, { fontFamily: fonts.bodySemi, color: ink }]}>Add tag</Text>
+                <TextInput
+                  value={tag}
+                  onChangeText={setTag}
+                  onSubmitEditing={addTag}
+                  placeholder="rural-health"
+                  placeholderTextColor={muted}
+                  accessibilityLabel="Add tag"
+                  style={[styles.input, { fontFamily: fonts.body, color: ink, borderColor: line, backgroundColor: fieldFill }]}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Add tag"
+                  onPress={addTag}
+                  style={[styles.outlineButton, { borderColor: line, backgroundColor: fieldFill }]}>
+                  <Ionicons name="add" size={18} color={ink} />
+                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: ink }}>Add tag</Text>
+                </Pressable>
+              </>
+            ) : null}
+          </View>
+
+          <View style={[styles.card, { backgroundColor: card, borderColor: line }]}>
+            <Text style={[styles.section, { fontFamily: fonts.bodySemi, color: ink }]}>
+              Main PDF (required) <Text style={{ color: colors.error }}>*</Text>
+            </Text>
+            {draft.mainPdf ? (
+              <Text style={{ fontFamily: fonts.body, fontSize: 14, color: ink }}>
+                {draft.mainPdf.name} · {draft.mainPdf.sizeLabel}
+              </Text>
+            ) : (
+              <Text style={{ fontFamily: fonts.body, fontSize: 14, color: muted }}>A main PDF is mandatory to publish.</Text>
+            )}
+            <View style={[styles.dropzone, { borderColor: line, backgroundColor: scheme === 'dark' ? '#161616' : '#F8F9FB' }]}>
+              <Ionicons name="document-text-outline" size={28} color={muted} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={draft.mainPdf ? 'Replace PDF' : 'Attach PDF'}
+                disabled={!canUpload}
+                onPress={pickPdf}
+                style={[styles.outlineButton, { borderColor: line, backgroundColor: fieldFill, opacity: canUpload ? 1 : 0.5 }]}>
+                <Ionicons name="attach-outline" size={18} color={ink} />
+                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: ink }}>
+                  {draft.mainPdf ? 'Replace PDF' : 'Attach PDF'}
+                </Text>
+              </Pressable>
+            </View>
+            {!canUpload ? (
+              <Text style={{ fontFamily: fonts.body, fontSize: 14, color: muted }}>Your role cannot upload files.</Text>
+            ) : null}
+          </View>
+
+          <View style={[styles.card, { backgroundColor: card, borderColor: line }]}>
+            <Text style={[styles.section, { fontFamily: fonts.bodySemi, color: ink }]}>Supporting files and Labs</Text>
+            {draft.labsSources.map((source) => (
+              <Text key={source.id} style={{ fontFamily: fonts.body, fontSize: 14, color: ink }}>
+                {source.title} · {source.source} · {source.license}
+              </Text>
+            ))}
+            {draft.supportingFiles.map((file) => (
+              <Text key={file.id} style={{ fontFamily: fonts.body, fontSize: 14, color: ink }}>
+                {file.name} · {file.sizeLabel}
+              </Text>
+            ))}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Add supporting files"
+              onPress={() => setFilesOpen(true)}
+              style={[styles.outlineButton, { borderColor: line, backgroundColor: fieldFill }]}>
+              <Ionicons name="document-outline" size={18} color={ink} />
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: ink }}>Add supporting files</Text>
+            </Pressable>
+          </View>
+
+          <View style={[styles.card, { backgroundColor: card, borderColor: line }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={[styles.section, { fontFamily: fonts.bodySemi, color: ink }]}>Publish readiness</Text>
+              <AvatarStack initials={draft.members.map((member) => member.initials)} />
+            </View>
+            {readiness.map((item) => (
+              <View key={item.id} style={styles.readyRow}>
+                <Ionicons name={item.done ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={item.done ? ink : muted} />
+                <Text style={{ fontFamily: fonts.body, fontSize: 15, color: item.done ? ink : muted }}>{item.label}</Text>
+              </View>
+            ))}
+            <View style={styles.confirmRow}>
+              <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: 14, color: muted }}>
+                I confirm I am the author or have permission to publish this work.
+              </Text>
+              <Switch
+                value={draft.authorConfirmed}
+                onValueChange={(authorConfirmed) => {
+                  if (canWrite) updateDraft(draft.id, { authorConfirmed });
+                }}
+              />
+            </View>
+            {draft.members
+              .filter((member) => member.role !== 'owner' && !member.creditAccepted)
+              .map((member) => (
+                <Pressable
+                  key={member.userId}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Accept credit · ${member.name}`}
+                  onPress={() => acceptCredit(draft.id, member.userId)}
+                  style={[styles.outlineButton, { borderColor: line, backgroundColor: fieldFill }]}>
+                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: ink }}>Accept credit · {member.name}</Text>
+                </Pressable>
+              ))}
+          </View>
+        </ScrollView>
+
+        <View style={[styles.footer, { backgroundColor: page }]}>
+          {missing.length > 0 ? (
+            <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.error }}>Still needed: {missing.join(', ')}</Text>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Publish paper"
+            onPress={() => {
+              if (!draft.myPermissions.publish) {
+                setMissing(['Publish permission']);
+                return;
+              }
+              if (!isReadyToPublish(draft)) {
+                setMissing(missingReadiness(draft));
+                return;
+              }
+              setMissing([]);
+              router.push(`/bagbox/preview/${draft.id}`);
+            }}
+            style={[styles.publish, { backgroundColor: ink }]}>
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: card }}>Publish paper</Text>
+          </Pressable>
         </View>
-      ) : null}
-
-      <ScrollView contentContainerStyle={{ padding: spacing.page, gap: spacing.md, paddingBottom: 180 }}>
-        <Card>
-          <Label>Title and abstract</Label>
-          <TextInput
-            value={draft.title}
-            editable={canWrite}
-            onChangeText={(title) => updateDraft(draft.id, { title, lastEditedBy: 'You' })}
-            placeholder="Paper title"
-            placeholderTextColor={colors.onSurfaceVariant}
-            accessibilityLabel="Paper title"
-            style={{ width: '100%', fontFamily: fonts.display, fontSize: 20, color: colors.onSurface }}
-          />
-          <TextInput
-            value={draft.abstract}
-            editable={canWrite}
-            multiline
-            onChangeText={(abstract) => updateDraft(draft.id, { abstract, lastEditedBy: 'You' })}
-            placeholder="Abstract"
-            placeholderTextColor={colors.onSurfaceVariant}
-            accessibilityLabel="Abstract"
-            style={{ minHeight: 90, fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.onSurfaceVariant }}
-          />
-        </Card>
-
-        <Card>
-          <Label>Field and tags</Label>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-            {FIELDS.filter((field) => field !== 'All').map((field) => (
-              <Chip
-                key={field}
-                label={field}
-                selected={draft.field === field}
-                onPress={() => canWrite && updateDraft(draft.id, { field })}
-              />
-            ))}
-          </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-            {draft.tags.map((item) => (
-              <Chip
-                key={item}
-                label={item}
-                selected
-                onPress={() => canWrite && updateDraft(draft.id, { tags: draft.tags.filter((tagName) => tagName !== item) })}
-              />
-            ))}
-          </View>
-          {canWrite ? (
-            <Input
-              label="Add tag"
-              value={tag}
-              onChangeText={setTag}
-              placeholder="rural-health"
-            />
-          ) : null}
-          {canWrite ? (
-            <Button
-              label="Add tag"
-              variant="secondary"
-              onPress={() => {
-                if (!tag.trim()) return;
-                updateDraft(draft.id, { tags: [...draft.tags, tag.trim()] });
-                setTag('');
-              }}
-            />
-          ) : null}
-        </Card>
-
-        <Card>
-          <Label>Main PDF (required)</Label>
-          {draft.mainPdf ? (
-            <Body>
-              {draft.mainPdf.name} · {draft.mainPdf.sizeLabel}
-            </Body>
-          ) : (
-            <Body muted>A main PDF is mandatory to publish.</Body>
-          )}
-          <Button label={draft.mainPdf ? 'Replace PDF' : 'Attach PDF'} variant="secondary" disabled={!canUpload} onPress={pickPdf} />
-          {!canUpload ? <Body muted>Your role cannot upload files.</Body> : null}
-        </Card>
-
-        <Card>
-          <Label>Supporting files and Labs</Label>
-          {draft.labsSources.map((source) => (
-            <Body key={source.id}>
-              {source.title} · {source.source} · {source.license}
-            </Body>
-          ))}
-          {draft.supportingFiles.map((file) => (
-            <Body key={file.id}>
-              {file.name} · {file.sizeLabel}
-            </Body>
-          ))}
-          <Button label="Add supporting files" variant="secondary" onPress={() => setFilesOpen(true)} />
-        </Card>
-
-        <Card>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Label>Publish readiness</Label>
-            <AvatarStack initials={draft.members.map((member) => member.initials)} />
-          </View>
-          {readiness.map((item) => (
-            <Body key={item.id}>
-              {item.done ? '✓' : '○'} {item.label}
-            </Body>
-          ))}
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Body muted>I confirm I am the author or have permission to publish this work.</Body>
-            <Switch
-              value={draft.authorConfirmed}
-              onValueChange={(authorConfirmed) => {
-                if (canWrite) updateDraft(draft.id, { authorConfirmed });
-              }}
-            />
-          </View>
-          {draft.members
-            .filter((member) => member.role !== 'owner' && !member.creditAccepted)
-            .map((member) => (
-              <Button
-                key={member.userId}
-                label={`Accept credit · ${member.name}`}
-                variant="secondary"
-                onPress={() => acceptCredit(draft.id, member.userId)}
-              />
-            ))}
-        </Card>
-        {missing.length > 0 ? <Body>Still needed: {missing.join(', ')}</Body> : null}
-      </ScrollView>
-
-      <View style={{ padding: spacing.page }}>
-        <Button
-          label="Publish paper"
-          disabled={!isReadyToPublish(draft) || !draft.myPermissions.publish}
-          onPress={() => {
-            if (!draft.myPermissions.publish) {
-              setMissing(['Publish permission']);
-              return;
-            }
-            if (!isReadyToPublish(draft)) {
-              setMissing(missingReadiness(draft));
-              return;
-            }
-            router.push(`/bagbox/preview/${draft.id}`);
-          }}
-        />
       </View>
 
       <AppSheet visible={filesOpen} title="Add files" onClose={() => setFilesOpen(false)}>
-        <Button
-          label="Choose supporting file"
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Choose supporting file"
           onPress={async () => {
             const result = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
             if (result.canceled || !result.assets[0]) return;
             addSupportingFile(draft.id, result.assets[0].name, 'local file');
             setFilesOpen(false);
           }}
-        />
+          style={[styles.publish, { backgroundColor: ink }]}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: card }}>Choose supporting file</Text>
+        </Pressable>
       </AppSheet>
 
       <AppSheet visible={Boolean(draft.conflict) && conflictOpen} title="Edit conflict" onClose={() => setConflictOpen(false)}>
-        <Body muted>
+        <Text style={{ fontFamily: fonts.body, fontSize: 15, color: muted }}>
           {draft.conflict?.editor} also edited {draft.conflict?.section}. Choose a version instead of overwriting.
-        </Body>
-        <Body>Mine: {draft.conflict?.mine}</Body>
-        <Body>Theirs: {draft.conflict?.theirs}</Body>
-        <Button label="Keep mine" onPress={() => resolveConflict(draft.id, 'mine')} />
-        <Button label="Keep theirs" variant="secondary" onPress={() => resolveConflict(draft.id, 'theirs')} />
+        </Text>
+        <Text style={{ fontFamily: fonts.body, fontSize: 15, color: ink }}>Mine: {draft.conflict?.mine}</Text>
+        <Text style={{ fontFamily: fonts.body, fontSize: 15, color: ink }}>Theirs: {draft.conflict?.theirs}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Keep mine"
+          onPress={() => resolveConflict(draft.id, 'mine')}
+          style={[styles.publish, { backgroundColor: ink }]}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: card }}>Keep mine</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Keep theirs"
+          onPress={() => resolveConflict(draft.id, 'theirs')}
+          style={[styles.outlineButton, { borderColor: line }]}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: ink }}>Keep theirs</Text>
+        </Pressable>
       </AppSheet>
 
       <Modal visible={sidebarOpen} animationType="fade" transparent onRequestClose={() => setSidebarOpen(false)}>
@@ -265,3 +374,103 @@ export default function DraftWorkspaceScreen() {
     </Screen>
   );
 }
+
+const styles = {
+  header: {
+    minHeight: 64,
+    paddingHorizontal: spacing.sm,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    borderBottomWidth: 1,
+    gap: 2,
+  },
+  iconHit: {
+    width: spacing.touch,
+    height: spacing.touch,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  scroll: {
+    padding: spacing.page,
+    gap: spacing.md,
+    paddingBottom: spacing.xl,
+  },
+  card: {
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  section: {
+    fontSize: 16,
+    lineHeight: 22,
+  },
+  fieldLabel: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  input: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: spacing.md,
+    fontSize: 16,
+  },
+  abstract: {
+    minHeight: 112,
+    paddingTop: spacing.md,
+    textAlignVertical: 'top' as const,
+  },
+  chips: {
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    gap: 6,
+  },
+  chip: {
+    minHeight: 40,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 4,
+  },
+  outlineButton: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 12,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+  },
+  dropzone: {
+    borderWidth: 1,
+    borderStyle: 'dashed' as const,
+    borderRadius: 12,
+    padding: spacing.md,
+    alignItems: 'center' as const,
+    gap: spacing.md,
+  },
+  readyRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: spacing.sm,
+  },
+  confirmRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: spacing.sm,
+  },
+  footer: {
+    paddingHorizontal: spacing.page,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
+  },
+  publish: {
+    minHeight: 52,
+    borderRadius: 14,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+};

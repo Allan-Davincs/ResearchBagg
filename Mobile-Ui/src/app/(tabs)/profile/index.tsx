@@ -17,6 +17,7 @@ import { spacing, type } from '@/theme/tokens';
 export default function MyProfileScreen() {
   const { colors, fonts, scheme } = useTheme();
   const user = useSessionStore((s) => s.user);
+  const logout = useSessionStore((s) => s.logout);
   const drafts = useAppStore((s) => s.drafts);
   const papers = useAppStore((s) => s.papers);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -296,6 +297,40 @@ export default function MyProfileScreen() {
               </Pressable>
             ))
           )}
+        </View>
+
+        <View style={[styles.section, { borderColor: line }]}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: ink }}>Account</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Change password"
+            onPress={() => router.push('/profile/change-password')}
+            style={styles.activity}>
+            <Ionicons name="key-outline" size={20} color={ink} />
+            <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: type.body, color: ink }}>Change password</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Log out"
+            onPress={async () => {
+              await logout();
+              router.replace('/(auth)/welcome');
+            }}
+            style={styles.activity}>
+            <Ionicons name="log-out-outline" size={20} color={ink} />
+            <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: type.body, color: ink }}>Log out</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Delete account"
+            onPress={async () => {
+              await logout();
+              router.replace('/(auth)/welcome');
+            }}
+            style={styles.activity}>
+            <Ionicons name="trash-outline" size={20} color={ink} />
+            <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: type.body, color: ink }}>Delete account</Text>
+          </Pressable>
         </View>
       </ScrollView>
       <SettingsPopup visible={settingsOpen} onClose={() => setSettingsOpen(false)} />

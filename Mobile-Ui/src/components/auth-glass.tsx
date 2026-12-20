@@ -15,7 +15,7 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { LoopBackground } from '@/components/loop-background';
+import { GoogleMark } from '@/components/google-mark';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing, type } from '@/theme/tokens';
 
@@ -53,30 +53,10 @@ export function AuthGlassScreen({
 }) {
   const glass = useAuthGlass();
   const { scheme, fonts } = useTheme();
-  const hasVideo = video != null && poster != null;
 
   return (
     <View style={[styles.root, { backgroundColor: glass.background }]}>
-      <StatusBar style={hasVideo ? 'light' : scheme === 'dark' ? 'light' : 'dark'} />
-      {hasVideo ? (
-        <>
-          <LoopBackground video={video} poster={poster} label={backgroundLabel ?? 'ResearchBag background'} />
-          <View
-            pointerEvents="none"
-            style={[
-              styles.scrim,
-              { backgroundColor: scheme === 'dark' ? 'rgba(23,22,20,0.62)' : 'rgba(247,245,240,0.72)' },
-            ]}
-          />
-        </>
-      ) : (
-        <View pointerEvents="none" style={styles.orbLayer}>
-          <View style={[styles.orb, styles.orbTopLeft, { backgroundColor: glass.orbA }]} />
-          <View style={[styles.orb, styles.orbTopRight, { backgroundColor: glass.orbB }]} />
-          <View style={[styles.orb, styles.orbMidRight, { backgroundColor: glass.orbC }]} />
-          <View style={[styles.orb, styles.orbBottomLeft, { backgroundColor: glass.orbB }]} />
-        </View>
-      )}
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.header}>
           <Pressable
@@ -92,14 +72,13 @@ export function AuthGlassScreen({
             contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
-            <View style={[styles.logoTile, { backgroundColor: glass.tile, borderColor: glass.fieldBorder, shadowColor: glass.shadow }]}>
-              <Image
-                source={require('../../assets/images/icon.png')}
-                style={{ width: 64, height: 64, borderRadius: 16 }}
-                contentFit="cover"
-                accessibilityLabel="ResearchBag"
-              />
-            </View>
+            <Image
+              source={require('../../assets/images/icon-mark.png')}
+              style={{ width: 72, height: 72, alignSelf: 'center' }}
+              contentFit="contain"
+              tintColor={glass.ink}
+              accessibilityLabel="ResearchBag"
+            />
             <Text style={{ fontFamily: fonts.display, fontSize: type.title, lineHeight: 28, color: glass.ink, textAlign: 'center' }}>
               ResearchBag
             </Text>
@@ -295,6 +274,40 @@ export function AuthGlassHint({ children }: { children: string }) {
   );
 }
 
+export function AuthGlassGoogleButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const glass = useAuthGlass();
+  const { fonts } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.googleButton,
+        {
+          backgroundColor: glass.field,
+          borderColor: glass.fieldBorder,
+          opacity: pressed ? 0.82 : 1,
+        },
+      ]}>
+      <GoogleMark size={20} />
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: glass.ink }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function AuthGlassDivider({ label = 'or' }: { label?: string }) {
+  const glass = useAuthGlass();
+  const { fonts } = useTheme();
+  return (
+    <View style={styles.divider}>
+      <View style={[styles.dividerLine, { backgroundColor: glass.fieldBorder }]} />
+      <Text style={{ fontFamily: fonts.body, fontSize: type.caption, color: glass.muted }}>{label}</Text>
+      <View style={[styles.dividerLine, { backgroundColor: glass.fieldBorder }]} />
+    </View>
+  );
+}
+
 export function AuthGlassTextButton({ label, onPress }: { label: string; onPress: () => void }) {
   const glass = useAuthGlass();
   const { fonts } = useTheme();
@@ -429,5 +442,24 @@ const styles = StyleSheet.create({
     minHeight: spacing.touch,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  googleButton: {
+    minHeight: 56,
+    borderRadius: 28,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+  },
+  divider: {
+    minHeight: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
   },
 });

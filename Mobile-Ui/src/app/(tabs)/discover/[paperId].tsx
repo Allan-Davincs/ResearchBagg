@@ -9,6 +9,7 @@ import {
   LinkedInComment,
   LinkedInCommentComposer,
 } from '@/components/paper-engagement';
+import { SharePaperSheet } from '@/components/share-paper-sheet';
 import { Avatar } from '@/components/ui/badges';
 import { AppSheet } from '@/components/ui/sheet';
 import { Body, Button, Chip, EmptyState, IconButton, Label, Screen, Title } from '@/components/ui/primitives';
@@ -36,6 +37,7 @@ export default function ResearchDetailScreen() {
   const status = useSessionStore((s) => s.status);
   const protect = useProtectedAction();
   const [reportOpen, setReportOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [replyTo, setReplyTo] = useState<CommentItem | null>(null);
   const composerRef = useRef<TextInput>(null);
@@ -154,6 +156,13 @@ export default function ResearchDetailScreen() {
                   toggleSavePaper(paper.id),
                 ),
             },
+            {
+              key: 'share',
+              label: 'Share',
+              icon: 'share-outline',
+              active: shareOpen,
+              onPress: () => setShareOpen(true),
+            },
           ]}
         />
 
@@ -207,6 +216,13 @@ export default function ResearchDetailScreen() {
           ))}
         </View>
       </ScrollView>
+
+      <SharePaperSheet
+        visible={shareOpen}
+        paperId={paper.id}
+        title={paper.title}
+        onClose={() => setShareOpen(false)}
+      />
 
       <AppSheet visible={reportOpen} title="Report content" onClose={() => setReportOpen(false)}>
         <Body muted>Anyone signed in can report content. Reported items can be hidden quickly.</Body>

@@ -3,26 +3,27 @@ import { router } from 'expo-router';
 
 import {
   AuthGlassButton,
+  AuthGlassDivider,
   AuthGlassField,
   AuthGlassFooter,
+  AuthGlassGoogleButton,
   AuthGlassHint,
   AuthGlassScreen,
   AuthGlassTitle,
 } from '@/components/auth-glass';
 import { useSessionStore } from '@/store/session-store';
 
-const signUpVideo = require('../../../assets/videos/signup-courtyard-loop.mp4');
-const signUpPoster = require('../../../assets/images/signup-courtyard-poster.jpg');
-
 export default function SignUpScreen() {
   const startSignUp = useSessionStore((s) => s.startSignUp);
+  const loginDemo = useSessionStore((s) => s.loginDemo);
+  const consumePendingAction = useSessionStore((s) => s.consumePendingAction);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const valid = name.trim().length > 1 && email.includes('@') && password.length >= 8;
 
   return (
-    <AuthGlassScreen video={signUpVideo} poster={signUpPoster} backgroundLabel="University courtyard">
+    <AuthGlassScreen>
       <AuthGlassTitle title="Create your account" subtitle="A 6-digit code will be sent to your email." />
       <AuthGlassField
         icon="person-outline"
@@ -53,6 +54,15 @@ export default function SignUpScreen() {
         onPress={() => {
           startSignUp(name.trim(), email.trim());
           router.push('/(auth)/verify-email');
+        }}
+      />
+      <AuthGlassDivider />
+      <AuthGlassGoogleButton
+        label="Sign up with Google"
+        onPress={async () => {
+          await loginDemo();
+          const pending = consumePendingAction();
+          router.replace((pending?.returnTo as never) || '/(tabs)/discover');
         }}
       />
       <AuthGlassFooter

@@ -39,17 +39,10 @@ function useSettingsChrome() {
 export function SettingsPanel({ onLeave }: { onLeave?: () => void }) {
   const { fonts, preference, setPreference } = useTheme();
   const user = useSessionStore((s) => s.user);
-  const logout = useSessionStore((s) => s.logout);
   const prefs = useAppStore((s) => s.notificationPrefs);
   const setPref = useAppStore((s) => s.setNotificationPref);
   const [themeOpen, setThemeOpen] = useState(false);
   const chrome = useSettingsChrome();
-
-  const leave = async () => {
-    onLeave?.();
-    await logout();
-    router.replace('/(auth)/welcome');
-  };
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -134,24 +127,6 @@ export function SettingsPanel({ onLeave }: { onLeave?: () => void }) {
           </Pressable>
         </View>
       ))}
-
-      <Text style={[styles.section, { fontFamily: fonts.body, color: chrome.muted }]}>Account actions</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Log out"
-        onPress={leave}
-        style={({ pressed }) => [styles.row, pressed && { backgroundColor: chrome.pressed }]}>
-        <Ionicons name="log-out-outline" size={22} color={chrome.ink} />
-        <Text style={[styles.rowLabel, { fontFamily: fonts.body, color: chrome.ink }]}>Log out</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Delete account"
-        onPress={leave}
-        style={({ pressed }) => [styles.row, pressed && { backgroundColor: chrome.pressed }]}>
-        <Ionicons name="trash-outline" size={22} color={chrome.ink} />
-        <Text style={[styles.rowLabel, { fontFamily: fonts.body, color: chrome.ink }]}>Delete account</Text>
-      </Pressable>
     </ScrollView>
   );
 }

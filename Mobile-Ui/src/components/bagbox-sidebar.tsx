@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { AccessibilityInfo, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -11,6 +11,43 @@ import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, spacing, type } from '@/theme/tokens';
 import type { Draft } from '@/types/models';
+
+function BagboxTitle({ color, fontFamily }: { color: string; fontFamily: string }) {
+  const [length, setLength] = useState(0);
+  const [cursorOn, setCursorOn] = useState(true);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const word = 'BagBox';
+
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
+  }, []);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      setLength(word.length);
+      return;
+    }
+    if (length >= word.length) return;
+    const timer = setTimeout(() => setLength((value) => value + 1), 110);
+    return () => clearTimeout(timer);
+  }, [length, reduceMotion]);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const timer = setInterval(() => setCursorOn((value) => !value), 520);
+    return () => clearInterval(timer);
+  }, [reduceMotion]);
+
+  return (
+    <Text
+      accessibilityRole="header"
+      accessibilityLabel="BagBox"
+      style={{ fontFamily, fontSize: type.title, color }}>
+      {word.slice(0, length)}
+      <Text style={{ color: !reduceMotion && cursorOn ? color : 'transparent' }}>|</Text>
+    </Text>
+  );
+}
 
 function groupLabel(value: string) {
   const text = value.toLowerCase();
@@ -78,15 +115,8 @@ export function BagboxSidebar({
           minHeight: spacing.touch,
         }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingLeft: spacing.sm }}>
-          <BagboxTabIcon size={28} />
-          <Text
-            style={{
-              fontFamily: fonts.bodySemi,
-              fontSize: type.title,
-              color: colors.onSurface,
-            }}>
-            BagBox
-          </Text>
+          <BagboxTabIcon size={28} color={colors.onSurface} />
+          <BagboxTitle color={colors.onSurface} fontFamily={fonts.bodySemi} />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <IconButton
