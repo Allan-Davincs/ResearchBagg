@@ -35,7 +35,7 @@ export default function LabsHomeScreen() {
         onPress={() => router.push('/labs/search')}
         accessibilityRole="button"
         accessibilityLabel="Search datasets, DOIs, registries"
-        style={{
+        style={({ pressed }) => ({
           minHeight: spacing.touch,
           borderWidth: 1,
           borderColor: colors.outlineVariant,
@@ -44,7 +44,8 @@ export default function LabsHomeScreen() {
           flexDirection: 'row',
           alignItems: 'center',
           marginBottom: spacing.md,
-        }}>
+          backgroundColor: pressed ? colors.containerHigh : colors.container,
+        })}>
         <Ionicons name="search" size={18} color={colors.onSurfaceVariant} />
         <Body muted>Search datasets, DOIs, registries</Body>
       </Pressable>

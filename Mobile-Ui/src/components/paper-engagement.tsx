@@ -32,13 +32,14 @@ export function LinkedInActionBar({
           onPress={action.onPress}
           accessibilityRole="button"
           accessibilityLabel={action.label}
-          style={{
+          style={({ pressed }) => ({
             flex: 1,
             minHeight: spacing.touch,
             alignItems: 'center',
             justifyContent: 'center',
             gap: 2,
-          }}>
+            opacity: pressed ? 0.72 : 1,
+          })}>
           <Ionicons
             name={action.icon}
             size={22}

@@ -105,7 +105,11 @@ export function DiscoverSearchBar({
             ) : null}
           </IconButton>
         ) : (
-          <Pressable onPress={() => router.push('/(auth)/login')} style={{ minHeight: spacing.touch, justifyContent: 'center' }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Sign in"
+            onPress={() => router.push('/(auth)/login')}
+            style={({ pressed }) => ({ minHeight: spacing.touch, justifyContent: 'center', opacity: pressed ? 0.72 : 1 })}>
             <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, color: colors.primary }}>Sign in</Text>
           </Pressable>
         )

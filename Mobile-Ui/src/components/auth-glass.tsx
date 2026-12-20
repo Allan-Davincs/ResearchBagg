@@ -232,7 +232,11 @@ export function AuthGlassCheckRow({
   const { fonts } = useTheme();
   return (
     <View style={styles.checkRow}>
-      <Pressable onPress={onToggle} style={styles.checkHit} accessibilityRole="checkbox" accessibilityState={{ checked }}>
+      <Pressable
+        onPress={onToggle}
+        style={({ pressed }) => [styles.checkHit, pressed && { opacity: 0.72 }]}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked }}>
         <View
           style={[
             styles.checkbox,
@@ -245,7 +249,11 @@ export function AuthGlassCheckRow({
         </View>
         <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: glass.ink }}>{label}</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={actionLabel} onPress={onAction} style={styles.textHit}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={actionLabel}
+        onPress={onAction}
+        style={({ pressed }) => [styles.textHit, pressed && { opacity: 0.72 }]}>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: glass.button }}>{actionLabel}</Text>
       </Pressable>
     </View>
@@ -266,7 +274,11 @@ export function AuthGlassFooter({
   return (
     <View style={styles.footer}>
       <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: glass.muted }}>{prompt}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={actionLabel} onPress={onAction} style={[styles.textHit, { paddingLeft: spacing.xs }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={actionLabel}
+        onPress={onAction}
+        style={({ pressed }) => [styles.textHit, { paddingLeft: spacing.xs }, pressed && { opacity: 0.72 }]}>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: glass.button }}>{actionLabel}</Text>
       </Pressable>
     </View>
@@ -287,7 +299,11 @@ export function AuthGlassTextButton({ label, onPress }: { label: string; onPress
   const glass = useAuthGlass();
   const { fonts } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.textButton}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.textButton, pressed && { opacity: 0.72 }]}>
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: glass.button }}>{label}</Text>
     </Pressable>
   );

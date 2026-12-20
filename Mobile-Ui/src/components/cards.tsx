@@ -19,7 +19,11 @@ export function ResearchCard({
 }) {
   const { colors, fonts } = useTheme();
   return (
-    <Pressable onPress={() => router.push(`/discover/${paper.id}`)} style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1 })}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={paper.title}
+      onPress={() => router.push(`/discover/${paper.id}`)}
+      style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1 })}>
       <Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Label style={{ color: colors.primary }}>{paper.field}</Label>
@@ -63,9 +67,12 @@ export function LabsCard({ item }: { item: LabsItem }) {
   const { colors, fonts } = useTheme();
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={item.title}
       onPress={() =>
         router.push(item.kind === 'dataset' ? `/labs/dataset/${item.id}` : `/labs/paper/${item.id}`)
-      }>
+      }
+      style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1 })}>
       <Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <StatusBadge label={item.source} />
@@ -85,7 +92,11 @@ export function LabsCard({ item }: { item: LabsItem }) {
 
 export function DraftCard({ draft }: { draft: Draft }) {
   return (
-    <Pressable onPress={() => router.push(`/bagbox/draft/${draft.id}`)}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={draft.title || 'Untitled draft'}
+      onPress={() => router.push(`/bagbox/draft/${draft.id}`)}
+      style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1 })}>
       <Card>
         <StatusBadge
           label={draft.status[0].toUpperCase() + draft.status.slice(1)}

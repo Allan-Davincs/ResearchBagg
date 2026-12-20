@@ -2,7 +2,7 @@ import { Tabs, useSegments } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BagboxTabIcon } from '@/components/bagbox-tab-icon';
+import { BAGBOX_GREEN, BagboxTabIcon } from '@/components/bagbox-tab-icon';
 import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, type } from '@/theme/tokens';
@@ -55,13 +55,32 @@ export default function TabsLayout() {
         name="bagbox"
         options={{
           title: 'BagBox',
-          tabBarIcon: ({ color, size }) => <BagboxTabIcon color={String(color)} size={size} />,
+          tabBarIcon: ({ focused, color, size }) => (
+            <BagboxTabIcon color={focused ? BAGBOX_GREEN : String(color)} size={size} />
+          ),
         }}
         listeners={{
           tabPress: (event) => {
             if (status !== 'signedIn') {
               event.preventDefault();
               openGuestSheet({ type: 'bagbox', returnTo: '/(tabs)/bagbox' });
+            }
+          },
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profile',
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={String(color)} />
+          ),
+        }}
+        listeners={{
+          tabPress: (event) => {
+            if (status !== 'signedIn') {
+              event.preventDefault();
+              openGuestSheet({ type: 'bagbox', returnTo: '/(tabs)/profile' });
             }
           },
         }}

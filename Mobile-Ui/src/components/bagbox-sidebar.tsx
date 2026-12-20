@@ -3,6 +3,8 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
+import { BagboxTabIcon } from '@/components/bagbox-tab-icon';
+import { SettingsPopup } from '@/components/settings-popup';
 import { IconButton } from '@/components/ui/primitives';
 import { useAppStore } from '@/store/app-store';
 import { useSessionStore } from '@/store/session-store';
@@ -32,6 +34,7 @@ export function BagboxSidebar({
   const createDraft = useAppStore((s) => s.createDraft);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const visible = useMemo(() => {
     const source = drafts.filter((draft) => (tab === 'shared' ? draft.sharedWithMe : !draft.sharedWithMe));
@@ -74,15 +77,17 @@ export function BagboxSidebar({
           paddingHorizontal: spacing.sm,
           minHeight: spacing.touch,
         }}>
-        <Text
-          style={{
-            fontFamily: fonts.bodySemi,
-            fontSize: type.title,
-            color: colors.onSurface,
-            paddingLeft: spacing.sm,
-          }}>
-          BagBox
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingLeft: spacing.sm }}>
+          <BagboxTabIcon size={28} />
+          <Text
+            style={{
+              fontFamily: fonts.bodySemi,
+              fontSize: type.title,
+              color: colors.onSurface,
+            }}>
+            BagBox
+          </Text>
+        </View>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <IconButton
             label="Search drafts"
@@ -147,7 +152,7 @@ export function BagboxSidebar({
         />
         <SidebarRow icon="newspaper-outline" label="Published" onPress={() => go('/bagbox/published')} />
         <SidebarRow icon="mail-outline" label="Invitations" onPress={() => go('/bagbox/invitations')} />
-        <SidebarRow icon="bookmark-outline" label="Saved items" onPress={() => go('/bagbox/profile/saved')} />
+        <SidebarRow icon="bookmark-outline" label="Saved items" onPress={() => go('/profile/saved')} />
       </View>
 
       <ScrollView
@@ -194,14 +199,15 @@ export function BagboxSidebar({
                   <Pressable
                     key={draft.id}
                     accessibilityLabel={draft.title || 'Untitled draft'}
+                    accessibilityRole="button"
                     onPress={() => go(`/bagbox/draft/${draft.id}`)}
-                    style={{
+                    style={({ pressed }) => ({
                       minHeight: spacing.touch,
                       borderRadius: radius.md,
                       paddingHorizontal: spacing.md,
                       justifyContent: 'center',
-                      backgroundColor: selected ? colors.containerHigh : 'transparent',
-                    }}>
+                      backgroundColor: selected || pressed ? colors.containerHigh : 'transparent',
+                    })}>
                     <Text
                       numberOfLines={1}
                       style={{
@@ -232,7 +238,7 @@ export function BagboxSidebar({
           backgroundColor: colors.containerHigh,
         }}>
         <Pressable
-          onPress={() => go('/bagbox/profile')}
+          onPress={() => go('/profile')}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 64 }}>
           <View
             style={{
@@ -256,10 +262,11 @@ export function BagboxSidebar({
             </Text>
           </View>
         </Pressable>
-        <IconButton label="Settings" onPress={() => go('/bagbox/profile/settings')}>
+        <IconButton label="Settings" onPress={() => setSettingsOpen(true)}>
           <Ionicons name="settings-outline" size={18} color={colors.onSurfaceVariant} />
         </IconButton>
       </View>
+      <SettingsPopup visible={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </View>
   );
 }
@@ -280,17 +287,18 @@ function SidebarRow({
   const { colors, fonts } = useTheme();
   return (
     <Pressable
+      accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={{
+      style={({ pressed }) => ({
         minHeight: spacing.touch,
         borderRadius: radius.md,
         paddingHorizontal: spacing.md,
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
-        backgroundColor: emphasized || selected ? colors.containerHigh : 'transparent',
-      }}>
+        backgroundColor: emphasized || selected || pressed ? colors.containerHigh : 'transparent',
+      })}>
       <Ionicons name={icon} size={18} color={colors.onSurface} />
       <Text style={{ fontFamily: emphasized ? fonts.bodySemi : fonts.body, fontSize: type.body, color: colors.onSurface }}>
         {label}

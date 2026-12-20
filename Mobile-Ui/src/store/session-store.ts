@@ -46,9 +46,23 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         user: Profile | null;
         profileComplete: boolean;
       };
+      const user =
+        parsed.user?.id === DEMO_USER.id
+          ? {
+              ...DEMO_USER,
+              ...parsed.user,
+              location: parsed.user.location ?? DEMO_USER.location,
+              role: parsed.user.role ?? DEMO_USER.role,
+              memberSince: parsed.user.memberSince ?? DEMO_USER.memberSince,
+              tags: parsed.user.tags ?? DEMO_USER.tags,
+              website: parsed.user.website ?? DEMO_USER.website,
+              profilePublic: parsed.user.profilePublic ?? DEMO_USER.profilePublic,
+              bio: parsed.user.location ? parsed.user.bio : DEMO_USER.bio,
+            }
+          : parsed.user;
       set({
         status: parsed.status,
-        user: parsed.user,
+        user,
         profileComplete: parsed.profileComplete,
       });
     } catch {

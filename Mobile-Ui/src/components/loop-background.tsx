@@ -19,6 +19,7 @@ export function LoopBackground({
   const player = useVideoPlayer(video, (instance) => {
     instance.loop = true;
     instance.muted = true;
+    instance.play();
   });
 
   useEffect(() => {

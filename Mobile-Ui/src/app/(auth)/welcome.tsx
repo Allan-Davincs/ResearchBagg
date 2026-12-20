@@ -1,124 +1,155 @@
-import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Image } from 'expo-image';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { WelcomeReel, type WelcomeScene } from '@/components/welcome-reel';
+import { WelcomeIllustration, type WelcomeIllustrationKind } from '@/components/welcome-illustrations';
+import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, spacing, type } from '@/theme/tokens';
 
-const scenes: WelcomeScene[] = [
+const pages: {
+  id: WelcomeIllustrationKind;
+  title: string;
+  body: string;
+}[] = [
   {
-    id: 'publishing',
-    video: require('../../../assets/videos/publishing-collaborating-academic.mp4'),
-    poster: require('../../../assets/images/publishing-collaborating-poster.jpg'),
-    label: 'Academic publishing and collaboration',
-    kicker: 'Publish',
-    title: 'Publish research with your co-authors',
-    body: 'Prepare the manuscript, invite co-authors, and publish the main PDF.',
-    fit: 'contain',
-    portrait: true,
+    id: 'welcome',
+    title: 'Welcome to ResearchBag',
+    body: 'Explore published research and keep your academic work together.',
   },
   {
-    id: 'catalogue',
-    video: require('../../../assets/videos/welcome-loop.mp4'),
-    poster: require('../../../assets/images/welcome-loop-poster.jpg'),
-    label: 'ResearchBag catalogue loop',
-    kicker: 'Discover',
-    title: 'Published research, ready to read',
+    id: 'discover',
+    title: 'Discover published research',
     body: 'Browse student papers from universities across East Africa.',
-    fit: 'cover',
   },
   {
-    id: 'library',
-    video: require('../../../assets/videos/login-library-loop.mp4'),
-    poster: require('../../../assets/images/login-library-poster.jpg'),
-    label: 'Library reading room',
-    kicker: 'Read',
-    title: 'A quiet catalogue for serious reading',
-    body: 'Open the paper, follow the argument, and keep the PDF close.',
-    fit: 'cover',
+    id: 'collaborate',
+    title: 'Prepare drafts with your co-authors',
+    body: 'Keep the manuscript, credits, and files together in BagBox.',
   },
   {
-    id: 'courtyard',
-    video: require('../../../assets/videos/signup-courtyard-loop.mp4'),
-    poster: require('../../../assets/images/signup-courtyard-poster.jpg'),
-    label: 'University courtyard',
-    kicker: 'Join',
-    title: 'A campus account for your own work',
-    body: 'Create an account to save papers, comment, and publish.',
-    fit: 'cover',
-  },
-  {
-    id: 'getstarted',
-    video: require('../../../assets/videos/getstarted-loop.mp4'),
-    poster: require('../../../assets/images/getstarted-loop-poster.jpg'),
-    label: 'ResearchBag get started loop',
-    kicker: 'BagBox',
-    title: 'Prepare drafts with your collaborators',
-    body: 'Keep the main PDF, credits, and files together until you publish.',
-    fit: 'cover',
-  },
-  {
-    id: 'film',
-    video: require('../../../assets/videos/welcome-library.mp4'),
-    poster: require('../../../assets/images/welcome-library-poster.jpg'),
-    label: 'University research library film',
-    kicker: 'Library',
-    title: 'University research library',
-    body: 'Read published papers and prepare your own work.',
-    fit: 'contain',
+    id: 'read',
+    title: 'Your research deserves to be read',
+    body: 'Open a published paper, follow the argument, and keep the main PDF close.',
   },
 ];
 
-const SCENE_MS = 10000;
-
 export default function WelcomeScreen() {
   const { fonts } = useTheme();
+  const { width, height } = useWindowDimensions();
+  const exploreAsGuest = useSessionStore((s) => s.exploreAsGuest);
+  const pager = useRef<ScrollView>(null);
   const [index, setIndex] = useState(0);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const pageWidth = Math.min(width, 430);
+  const visualHeight = Math.min(Math.max(height * 0.54, 300), 520);
+  const last = index === pages.length - 1;
 
   useEffect(() => {
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
-    return () => subscription.remove();
+    pager.current?.scrollTo({ x: 0, animated: false });
   }, []);
 
-  useEffect(() => {
-    if (reduceMotion) return;
-    const timer = setTimeout(() => {
-      setIndex((value) => (value + 1) % scenes.length);
-    }, SCENE_MS);
-    return () => clearTimeout(timer);
-  }, [index, reduceMotion]);
+  const goTo = (next: number) => {
+    const target = Math.max(0, Math.min(pages.length - 1, next));
+    setIndex(target);
+    pager.current?.scrollTo({ x: target * pageWidth, animated: true });
+  };
+
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const next = Math.round(event.nativeEvent.contentOffset.x / pageWidth);
+    setIndex((current) => (current === next ? current : Math.max(0, Math.min(pages.length - 1, next))));
+  };
+
+  const skip = async () => {
+    await exploreAsGuest();
+    router.replace('/(tabs)/discover');
+  };
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
-      <WelcomeReel scenes={scenes} index={index} paused={false} />
-      <View pointerEvents="none" style={styles.scrimTop} />
+      <StatusBar style="dark" />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <View style={styles.content}>
-          <View style={styles.topRow}>
-            <View style={styles.brand}>
-              <Image
-                source={require('../../../assets/images/icon.png')}
-                style={styles.logo}
-                contentFit="cover"
-                accessibilityLabel="ResearchBag"
-              />
-              <Text style={{ fontFamily: fonts.display, fontSize: type.title, color: '#F4F1EA' }}>ResearchBag</Text>
+        <ScrollView
+          ref={pager}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={onScroll}
+          contentOffset={{ x: 0, y: 0 }}
+          style={styles.pager}
+          accessibilityLabel="Welcome pages">
+          {pages.map((page) => (
+            <View key={page.id} style={[styles.page, { width: pageWidth }]}>
+              <View style={[styles.visual, { height: visualHeight }]}>
+                <WelcomeIllustration kind={page.id} label={page.title} />
+              </View>
+              <View style={styles.copy}>
+                <Text
+                  style={{
+                    fontFamily: fonts.display,
+                    fontSize: type.display,
+                    lineHeight: 36,
+                    color: '#1C1917',
+                    textAlign: 'center',
+                  }}>
+                  {page.title}
+                </Text>
+                <Text
+                  style={{
+                    fontFamily: fonts.body,
+                    fontSize: type.body,
+                    lineHeight: 24,
+                    color: '#5C574F',
+                    textAlign: 'center',
+                  }}>
+                  {page.body}
+                </Text>
+              </View>
             </View>
+          ))}
+        </ScrollView>
+
+        <View style={styles.footer}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Skip"
+            onPress={skip}
+            style={({ pressed }) => [styles.skip, pressed && styles.pressed]}>
+            <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: '#5C574F' }}>Skip</Text>
+          </Pressable>
+
+          <View style={styles.dots}>
+            {pages.map((page, pageIndex) => (
+              <Pressable
+                key={page.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Show ${page.title}`}
+                accessibilityState={{ selected: pageIndex === index }}
+                onPress={() => goTo(pageIndex)}
+                style={styles.dotHit}>
+                <View style={[styles.dot, pageIndex === index && styles.dotActive]} />
+              </Pressable>
+            ))}
           </View>
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Get Started"
-            onPress={() => router.push('/(auth)/sign-up')}
-            style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: '#FFFFFF' }}>Get Started</Text>
+            accessibilityLabel={last ? 'Get Started' : 'Next'}
+            onPress={() => (last ? router.push('/(auth)/sign-up') : goTo(index + 1))}
+            style={({ pressed }) => [styles.next, last && styles.nextLast, pressed && styles.pressed]}>
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color: '#FFFFFF' }}>
+              {last ? 'Get Started' : 'Next'}
+            </Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -127,36 +158,68 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0B0C0E', overflow: 'hidden' },
-  scrimTop: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    left: 0,
-    height: 140,
-    backgroundColor: 'rgba(11, 12, 14, 0.36)',
+  root: { flex: 1, backgroundColor: '#F7F5F0' },
+  safe: { flex: 1 },
+  pager: { flex: 1 },
+  page: { flex: 1, paddingHorizontal: spacing.page },
+  visual: {
+    marginTop: spacing.md,
+    borderRadius: radius.xl,
+    overflow: 'hidden',
+    backgroundColor: '#F7F5F0',
   },
-  safe: { flex: 1, backgroundColor: 'transparent' },
-  content: {
+  copy: {
     flex: 1,
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.page,
-    paddingVertical: spacing.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
-  topRow: {
+  footer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.sm,
+    paddingHorizontal: spacing.page,
+    paddingBottom: spacing.sm,
+    minHeight: 72,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
-  logo: { width: 36, height: 36, borderRadius: 10 },
-  primary: {
+  skip: {
+    minWidth: 64,
     minHeight: spacing.touch,
-    borderRadius: radius.md,
+    justifyContent: 'center',
+  },
+  dots: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dotHit: {
+    width: 32,
+    height: spacing.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#D5CFC5',
+  },
+  dotActive: {
+    width: 22,
+    backgroundColor: '#005C55',
+  },
+  next: {
+    minWidth: 72,
+    minHeight: spacing.touch,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#005C55',
   },
-  pressed: { opacity: 0.88 },
+  nextLast: {
+    minWidth: 124,
+  },
+  pressed: { opacity: 0.86 },
 });
