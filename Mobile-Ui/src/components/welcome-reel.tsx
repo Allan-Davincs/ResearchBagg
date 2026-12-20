@@ -13,6 +13,7 @@ export type WelcomeScene = {
   title: string;
   body: string;
   fit: 'cover' | 'contain';
+  portrait?: boolean;
 };
 
 export function WelcomeReel({
@@ -31,6 +32,7 @@ export function WelcomeReel({
   const player = useVideoPlayer(scenes[0].video, (instance) => {
     instance.loop = true;
     instance.muted = true;
+    instance.play();
   });
   const playback = useRef({ focused, paused, reduceMotion });
   playback.current = { focused, paused, reduceMotion };
@@ -77,10 +79,10 @@ export function WelcomeReel({
 
   return (
     <View pointerEvents="none" style={styles.stage}>
-      {scene.fit === 'contain' ? (
+      {scene.fit === 'contain' && !scene.portrait ? (
         <Image source={scene.poster} style={styles.media} contentFit="cover" blurRadius={22} />
       ) : null}
-      <View style={scene.fit === 'contain' ? styles.filmFrame : styles.media}>
+      <View style={scene.fit === 'contain' && !scene.portrait ? styles.filmFrame : styles.media}>
         {videoReady && !reduceMotion ? null : (
           <Image
             source={scene.poster}
