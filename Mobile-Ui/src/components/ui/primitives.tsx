@@ -194,6 +194,8 @@ export function Button({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      android_ripple={{ color: 'rgba(28, 25, 23, 0.12)' }}
       style={({ pressed }) => [
         styles.button,
         {
@@ -201,6 +203,7 @@ export function Button({
           borderColor: variant === 'secondary' ? colors.outlineVariant : 'transparent',
           borderWidth: variant === 'secondary' ? 1 : 0,
           opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
+          transform: [{ scale: pressed && !disabled ? 0.98 : 1 }],
         },
       ]}>
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.body, color }}>{label}</Text>
@@ -222,7 +225,8 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={styles.iconButton}
+      android_ripple={{ color: 'rgba(28, 25, 23, 0.12)', borderless: true }}
+      style={({ pressed }) => [styles.iconButton, pressed && { opacity: 0.72 }]}
       hitSlop={8}>
       {children}
     </Pressable>
@@ -299,6 +303,7 @@ export function Chip({
       accessibilityRole={interactive ? 'button' : 'text'}
       accessibilityState={interactive ? { selected: Boolean(selected) } : undefined}
       accessibilityLabel={text}
+      android_ripple={interactive ? { color: 'rgba(28, 25, 23, 0.12)' } : undefined}
       style={({ pressed }) => ({
         minHeight: interactive ? spacing.touch : 36,
         paddingHorizontal: spacing.md,

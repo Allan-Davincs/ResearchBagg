@@ -46,6 +46,13 @@ export interface Profile {
   level: string;
   bio: string;
   initials: string;
+  location?: string;
+  role?: string;
+  memberSince?: string;
+  tags?: string[];
+  website?: string;
+  photoUri?: string;
+  profilePublic?: boolean;
 }
 
 export interface AuthorRef {

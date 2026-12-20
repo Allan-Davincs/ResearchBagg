@@ -19,8 +19,14 @@ export const DEMO_USER: Profile = {
   program: 'MSc Public Health',
   year: 'Year 2',
   level: "Master's",
-  bio: 'Researching resilient clinical workflows and low-bandwidth field data collection across East African primary care clinics.',
+  bio: 'Public health researcher at Makerere University specializing in community healthcare, epidemiology, and field data collection across East Africa.',
   initials: 'AO',
+  location: 'Kampala, Uganda',
+  role: 'Researcher · Public Health & Field Studies',
+  memberSince: 'May 2023',
+  tags: ['Research', 'Healthcare', 'Field notes', 'Epidemiology', 'Public Health', 'East Africa'],
+  website: 'mak.ac.ug/staff/amara-osei',
+  profilePublic: true,
 };
 
 export const AUTHORS: Profile[] = [
