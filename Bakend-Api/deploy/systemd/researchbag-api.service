@@ -1,0 +1,19 @@
+[Unit]
+Description=ResearchBag API
+After=network.target postgresql.service redis-server.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=davincs
+Group=davincs
+WorkingDirectory=/mnt/d/projects/ResearchBagg/Bakend-Api
+Environment=NODE_ENV=development
+EnvironmentFile=/mnt/d/projects/ResearchBagg/Bakend-Api/.env
+ExecStart=/usr/bin/node dist/server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
