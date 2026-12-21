@@ -2,8 +2,6 @@
 -- Designed for lateral growth: lookup tables for statuses and roles, JSONB metadata,
 -- nullable organization links, soft deletion, and an event outbox for future microservices.
 
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
-
 CREATE TABLE schema_migrations (
   name text PRIMARY KEY,
   applied_at timestamptz NOT NULL DEFAULT now()

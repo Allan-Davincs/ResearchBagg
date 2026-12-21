@@ -197,21 +197,8 @@ CREATE POLICY research_likes_write ON research_likes FOR ALL
   USING (app_is_system() OR user_id = app_current_user_id())
   WITH CHECK (app_is_system() OR user_id = app_current_user_id());
 
--- Owners bypass row level security unless it is forced.
-DO $$
-DECLARE
-  tbl record;
-BEGIN
-  FOR tbl IN
-    SELECT c.relname
-    FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relrowsecurity
-  LOOP
-    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', tbl.relname);
-  END LOOP;
-END
-$$;
+-- The API switches to the researchbag_api role for every request, so these policies apply to it.
+-- Security definer helper functions run as the table owner and read membership without recursion.
 
 CREATE POLICY audit_log_insert ON audit_log FOR INSERT WITH CHECK (true);
 CREATE POLICY audit_log_read ON audit_log FOR SELECT
