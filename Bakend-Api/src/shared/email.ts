@@ -37,12 +37,17 @@ export class ResendEmailSender implements EmailSender {
 export class MemoryEmailSender implements EmailSender {
   readonly sent: EmailMessage[] = [];
 
+  constructor(private printToConsole = false) {}
+
   async send(message: EmailMessage) {
     this.sent.push(message);
+    if (this.printToConsole) {
+      console.log(`[development email] To: ${message.to}\nSubject: ${message.subject}\n${message.text}`);
+    }
   }
 }
 
 export function createEmailSender(env: Env): EmailSender {
   if (env.EMAIL_DRIVER === 'resend') return new ResendEmailSender(env.RESEND_API_KEY, env.EMAIL_FROM);
-  return new MemoryEmailSender();
+  return new MemoryEmailSender(env.NODE_ENV === 'development');
 }

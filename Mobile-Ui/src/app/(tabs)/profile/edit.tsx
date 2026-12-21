@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing, type } from '@/theme/tokens';
-import { writeSession } from '@/lib/storage';
+import { api, uploadToSignedUrl } from '@/lib/api';
 
 const AVATAR_GREEN = '#4CD964';
 
@@ -26,11 +26,13 @@ function initialsFrom(name: string) {
 export default function EditProfileScreen() {
   const { fonts, scheme } = useTheme();
   const user = useSessionStore((s) => s.user);
+  const updateProfile = useSessionStore((s) => s.updateProfile);
+  const [saveError, setSaveError] = useState('');
   const [name, setName] = useState(user?.name ?? '');
   const [university, setUniversity] = useState(user?.university ?? '');
   const [role, setRole] = useState(user?.role ?? 'Researcher');
   const [bio, setBio] = useState(user?.bio ?? '');
-  const [email, setEmail] = useState(user?.email ?? '');
+  const [email] = useState(user?.email ?? '');
   const [location, setLocation] = useState(user?.location ?? '');
   const [website, setWebsite] = useState(user?.website ?? '');
   const [tags, setTags] = useState(user?.tags ?? []);
@@ -81,9 +83,31 @@ export default function EditProfileScreen() {
       profilePublic,
       initials: initialsFrom(name.trim() || user.name) || user.initials,
     };
-    useSessionStore.setState({ user: next });
-    await writeSession(JSON.stringify({ status: 'signedIn', user: next, profileComplete: true }));
-    router.back();
+    try {
+      if (photoUri && photoUri !== user.photoUri) {
+        const blob = await (await fetch(photoUri)).blob();
+        const contentType = ['image/png', 'image/jpeg', 'image/webp'].includes(blob.type) ? blob.type : 'image/jpeg';
+        const upload = await api<{ photoId: string; upload: { url: string; headers: Record<string, string> } }>(
+          '/profiles/me/photo',
+          { method: 'POST', body: { contentType, sizeBytes: Math.max(1, blob.size) } },
+        );
+        await uploadToSignedUrl(upload.upload.url, photoUri, contentType, upload.upload.headers);
+        await api(`/profiles/me/photo/${upload.photoId}/complete`, { method: 'POST' });
+      }
+      await updateProfile({
+        name: next.name,
+        university: next.university,
+        role: next.role,
+        bio: next.bio,
+        location: next.location,
+        website: next.website,
+        tags: next.tags,
+        profilePublic: next.profilePublic,
+      });
+      router.back();
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Could not save your profile.');
+    }
   };
 
   if (!user) {
@@ -105,6 +129,7 @@ export default function EditProfileScreen() {
           <Ionicons name="chevron-back" size={22} color={ink} />
         </Pressable>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: 28, color: ink }}>Edit profile</Text>
+        {saveError ? <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: ink }}>{saveError}</Text> : null}
 
         <View style={styles.photoBlock}>
           <Pressable accessibilityRole="button" accessibilityLabel="Change photo" onPress={changePhoto}>
@@ -169,7 +194,7 @@ export default function EditProfileScreen() {
           <Field
             label="Email"
             value={email}
-            onChangeText={setEmail}
+            onChangeText={() => undefined}
             ink={ink}
             muted={muted}
             line={line}

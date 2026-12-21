@@ -94,7 +94,7 @@ export async function buildApp(services: Services): Promise<FastifyInstance> {
       await registerInternalRoutes(v1, services);
       await registerStorageRoutes(v1, services);
     },
-    { prefix: '/v1' },
+    { prefix: '/api/v1' },
   );
 
   return app;

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { useSessionStore } from '@/store/session-store';
+
 import {
   AuthGlassButton,
   AuthGlassField,
@@ -11,6 +13,8 @@ import {
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+  const requestPasswordReset = useSessionStore((s) => s.requestPasswordReset);
 
   return (
     <AuthGlassScreen>
@@ -24,7 +28,20 @@ export default function ForgotPasswordScreen() {
         autoCapitalize="none"
       />
       {sent ? <AuthGlassHint>If that email is registered, a reset link is on the way.</AuthGlassHint> : null}
-      <AuthGlassButton label="Send reset link" disabled={!email.includes('@')} onPress={() => setSent(true)} />
+      {error ? <AuthGlassHint>{error}</AuthGlassHint> : null}
+      <AuthGlassButton
+        label="Send reset link"
+        disabled={!email.includes('@')}
+        onPress={async () => {
+          setError('');
+          try {
+            await requestPasswordReset(email.trim());
+            setSent(true);
+          } catch (failure) {
+            setError(failure instanceof Error ? failure.message : 'Could not send the reset link.');
+          }
+        }}
+      />
     </AuthGlassScreen>
   );
 }

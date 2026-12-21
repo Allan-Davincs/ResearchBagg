@@ -3,6 +3,7 @@ import { Platform, Pressable, Share, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { AppSheet } from '@/components/ui/sheet';
+import { showSuccess } from '@/store/feedback-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
 
@@ -54,6 +55,7 @@ export function SharePaperSheet({
       return;
     }
     setCopied(true);
+    showSuccess('Link copied successfully.');
   };
 
   const onShare = async () => {

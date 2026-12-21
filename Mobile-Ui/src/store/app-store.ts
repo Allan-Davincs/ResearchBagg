@@ -1,16 +1,9 @@
 import { create } from 'zustand';
 
-import {
-  COMMENTS,
-  DRAFTS,
-  INVITES,
-  LABS_ITEMS,
-  NOTIFICATIONS,
-  PAPERS,
-  SAVED,
-} from '@/data/seed';
-import { OWNER_PERMISSIONS, PRESET_PERMISSIONS } from '@/lib/permissions';
+import { api, ApiError, uploadToSignedUrl } from '@/lib/api';
 import { isReadyToPublish } from '@/lib/readiness';
+import { useSessionStore } from '@/store/session-store';
+import { showSuccess } from '@/store/feedback-store';
 import type {
   CommentItem,
   Draft,
@@ -19,6 +12,7 @@ import type {
   NotificationItem,
   NotificationPrefs,
   Permissions,
+  Profile,
   PublishedPaper,
   RolePreset,
   SavedItem,
@@ -37,381 +31,503 @@ interface AppState {
   notificationPrefs: NotificationPrefs;
   saveStatus: 'idle' | 'saving' | 'saved' | 'offline';
   bagboxTab: 'mine' | 'shared';
+  fields: string[];
+  labsTopics: string[];
+  authors: Record<string, Profile>;
+  authorPapers: Record<string, PublishedPaper[]>;
+  loading: boolean;
+  loadError: string | null;
+  labsDegraded: boolean;
+
+  loadPublicData: () => Promise<void>;
+  loadPrivateData: () => Promise<void>;
+  loadAll: () => Promise<void>;
+  resetPrivateData: () => void;
+  loadPaper: (paperId: string) => Promise<void>;
+  loadComments: (paperId: string) => Promise<void>;
+  loadDraft: (id: string) => Promise<void>;
+  loadLabsItem: (id: string) => Promise<void>;
+  loadAuthor: (id: string) => Promise<void>;
+  searchLabs: (query: string) => Promise<void>;
+
   setThemePreference: (value: ThemePreference) => void;
   setBagboxTab: (value: 'mine' | 'shared') => void;
   setSaveStatus: (value: AppState['saveStatus']) => void;
-  toggleSavePaper: (paperId: string) => void;
-  toggleSaveLabs: (labsId: string) => void;
+  toggleSavePaper: (paperId: string) => Promise<void>;
+  toggleSaveLabs: (labsId: string) => Promise<void>;
   isSaved: (id: string) => boolean;
-  addComment: (
-    paperId: string,
-    body: string,
-    author: string,
-    university: string,
-    initials: string,
-    parentId?: string,
-  ) => void;
-  likeComment: (id: string) => void;
-  createDraft: (ownerId: string, ownerName: string) => string;
+  addComment: (paperId: string, body: string, author: string, university: string, initials: string, parentId?: string) => Promise<void>;
+  likeComment: (id: string) => Promise<void>;
+  createDraft: (ownerId: string, ownerName: string) => Promise<string>;
   updateDraft: (id: string, patch: Partial<Draft>) => void;
-  attachMainPdf: (id: string, name: string, sizeLabel: string) => void;
-  addSupportingFile: (id: string, name: string, sizeLabel: string) => void;
-  attachLabsSource: (draftId: string, item: LabsItem) => void;
-  publishDraft: (id: string) => string | null;
-  unpublishPaper: (paperId: string) => void;
+  attachMainPdf: (id: string, file: { name: string; uri: string; size?: number; mimeType?: string }) => Promise<void>;
+  addSupportingFile: (id: string, file: { name: string; uri: string; size?: number; mimeType?: string }) => Promise<void>;
+  attachLabsSource: (draftId: string, item: LabsItem) => Promise<void>;
+  publishDraft: (id: string) => Promise<string | null>;
+  unpublishPaper: (paperId: string) => Promise<void>;
   resolveConflict: (draftId: string, choice: 'mine' | 'theirs') => void;
-  inviteContributor: (draftId: string, query: string, role: Exclude<RolePreset, 'owner'>) => void;
-  updateMember: (draftId: string, userId: string, role: Exclude<RolePreset, 'owner'>, permissions: Permissions) => void;
-  removeMember: (draftId: string, userId: string) => void;
-  respondInvite: (id: string, status: 'accepted' | 'declined') => void;
-  revokeInvite: (id: string) => void;
-  acceptCredit: (draftId: string, userId: string) => void;
-  markNotificationRead: (id: string) => void;
-  markAllNotificationsRead: () => void;
-  setNotificationPref: (key: keyof NotificationPrefs, value: boolean) => void;
-  reportContent: (targetId: string, reason: string) => void;
+  inviteContributor: (draftId: string, query: string, role: Exclude<RolePreset, 'owner'>) => Promise<void>;
+  updateMember: (draftId: string, userId: string, role: Exclude<RolePreset, 'owner'>, permissions: Permissions) => Promise<void>;
+  removeMember: (draftId: string, userId: string) => Promise<void>;
+  respondInvite: (id: string, status: 'accepted' | 'declined') => Promise<void>;
+  revokeInvite: (id: string) => Promise<void>;
+  acceptCredit: (draftId: string, userId: string) => Promise<void>;
+  markNotificationRead: (id: string) => Promise<void>;
+  markAllNotificationsRead: () => Promise<void>;
+  setNotificationPref: (key: keyof NotificationPrefs, value: boolean) => Promise<void>;
+  reportContent: (targetId: string, reason: string) => Promise<void>;
+  getFileUrl: (paperId: string, fileId: string, purpose: 'view' | 'download') => Promise<string>;
 }
 
-function nextId(prefix: string) {
-  return `${prefix}-${Date.now()}`;
+const saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const pendingPatches = new Map<string, Partial<Draft>>();
+
+function signedIn() {
+  return useSessionStore.getState().status === 'signedIn';
 }
 
-export const useAppStore = create<AppState>((set, get) => ({
-  themePreference: 'light',
-  papers: PAPERS,
-  drafts: DRAFTS,
-  invites: INVITES,
-  labs: LABS_ITEMS,
-  comments: COMMENTS,
-  notifications: NOTIFICATIONS,
-  saved: SAVED,
-  notificationPrefs: { invites: true, comments: true, product: false, saves: true },
-  saveStatus: 'saved',
-  bagboxTab: 'mine',
+function replaceDraft(drafts: Draft[], draft: Draft) {
+  const exists = drafts.some((item) => item.id === draft.id);
+  return exists ? drafts.map((item) => (item.id === draft.id ? { ...draft, conflict: item.conflict } : item)) : [draft, ...drafts];
+}
 
-  setThemePreference: (themePreference) => set({ themePreference }),
-  setBagboxTab: (bagboxTab) => set({ bagboxTab }),
-  setSaveStatus: (saveStatus) => set({ saveStatus }),
+function editablePatch(patch: Partial<Draft>) {
+  const body: Record<string, unknown> = {};
+  if (patch.title !== undefined) body.title = patch.title;
+  if (patch.abstract !== undefined) body.abstract = patch.abstract;
+  if (patch.field !== undefined) body.field = patch.field;
+  if (patch.tags !== undefined) body.tags = patch.tags;
+  if (patch.authorConfirmed !== undefined) body.authorConfirmed = patch.authorConfirmed;
+  return body;
+}
 
-  toggleSavePaper: (paperId) => {
-    const paper = get().papers.find((item) => item.id === paperId);
-    if (!paper) return;
-    const exists = get().saved.some((item) => item.id === paperId);
-    set({
-      saved: exists
-        ? get().saved.filter((item) => item.id !== paperId)
-        : [
-            {
-              id: paper.id,
-              kind: 'paper',
-              title: paper.title,
-              subtitle: `${paper.authors[0]?.name} · ${paper.authors[0]?.university}`,
-            },
-            ...get().saved,
-          ],
-    });
-  },
-
-  toggleSaveLabs: (labsId) => {
-    const item = get().labs.find((entry) => entry.id === labsId);
-    if (!item) return;
-    const exists = get().saved.some((entry) => entry.id === labsId);
-    set({
-      saved: exists
-        ? get().saved.filter((entry) => entry.id !== labsId)
-        : [
-            {
-              id: item.id,
-              kind: 'labs',
-              title: item.title,
-              subtitle: `${item.source} · ${item.license}`,
-            },
-            ...get().saved,
-          ],
-    });
-  },
-
-  isSaved: (id) => get().saved.some((item) => item.id === id),
-
-  addComment: (paperId, body, author, university, initials, parentId) => {
-    const comment: CommentItem = {
-      id: nextId('comment'),
-      paperId,
-      author,
-      university,
-      initials,
-      body,
-      createdAt: 'now',
-      likes: 0,
-      parentId,
-    };
-    set({
-      comments: [...get().comments, comment],
-      papers: get().papers.map((paper) =>
-        paper.id === paperId ? { ...paper, comments: paper.comments + 1 } : paper,
-      ),
-    });
-  },
-
-  likeComment: (id) =>
-    set({
-      comments: get().comments.map((comment) =>
-        comment.id === id ? { ...comment, likes: comment.likes + 1 } : comment,
-      ),
-    }),
-
-  createDraft: (ownerId, ownerName) => {
-    const id = nextId('draft');
-    const draft: Draft = {
-      id,
-      title: '',
-      abstract: '',
-      field: 'Public Health',
-      tags: [],
-      status: 'draft',
-      ownerId,
-      lastEditedBy: ownerName,
-      lastEditedAt: 'just now',
-      version: 1,
-      mainPdf: null,
-      supportingFiles: [],
-      labsSources: [],
-      members: [
-        {
-          userId: ownerId,
-          name: ownerName,
-          handle: '@you',
-          university: '',
-          initials: ownerName.slice(0, 2).toUpperCase(),
-          role: 'owner',
-          permissions: OWNER_PERMISSIONS,
-          creditAccepted: true,
-        },
-      ],
-      authorConfirmed: false,
-      sharedWithMe: false,
-      myRole: 'owner',
-      myPermissions: OWNER_PERMISSIONS,
-    };
-    set({ drafts: [draft, ...get().drafts] });
-    return id;
-  },
-
-  updateDraft: (id, patch) => {
-    set({
-      saveStatus: 'saving',
-      drafts: get().drafts.map((draft) => {
-        if (draft.id !== id) return draft;
-        const next = { ...draft, ...patch, version: draft.version + 1, lastEditedAt: 'just now' };
-        next.status = isReadyToPublish(next) ? 'ready' : next.status === 'published' ? 'published' : 'draft';
-        return next;
-      }),
-    });
-    setTimeout(() => set({ saveStatus: 'saved' }), 450);
-  },
-
-  attachMainPdf: (id, name, sizeLabel) => {
-    get().updateDraft(id, {
-      mainPdf: { id: nextId('file'), name, sizeLabel, kind: 'pdf' },
-    });
-  },
-
-  addSupportingFile: (id, name, sizeLabel) => {
+export const useAppStore = create<AppState>((set, get) => {
+  const flushDraft = async (id: string) => {
+    const patch = pendingPatches.get(id);
+    pendingPatches.delete(id);
+    if (!patch) return;
+    const body = editablePatch(patch);
+    if (Object.keys(body).length === 0) return;
     const draft = get().drafts.find((item) => item.id === id);
     if (!draft) return;
-    get().updateDraft(id, {
-      supportingFiles: [
-        ...draft.supportingFiles,
-        { id: nextId('file'), name, sizeLabel, kind: 'supporting' },
-      ],
-    });
-  },
+    try {
+      const result = await api<{ draft: Draft }>(`/drafts/${id}`, {
+        method: 'PATCH',
+        body: { ...body, version: draft.version },
+      });
+      set({
+        drafts: get().drafts.map((item) =>
+          item.id === id
+            ? {
+                ...result.draft,
+                ...(pendingPatches.get(id) ?? {}),
+              }
+            : item,
+        ),
+        saveStatus: pendingPatches.has(id) ? 'saving' : 'saved',
+      });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409 && error.code === 'CONFLICT') {
+        const details = error.details as { current?: Draft; lastEditedBy?: string } | null;
+        const current = details?.current;
+        if (current) {
+          const section = patch.abstract !== undefined ? 'Abstract' : patch.title !== undefined ? 'Title' : 'Draft';
+          set({
+            drafts: get().drafts.map((item) =>
+              item.id === id
+                ? {
+                    ...item,
+                    version: current.version,
+                    conflict: {
+                      section,
+                      mine: String(patch.abstract ?? patch.title ?? ''),
+                      theirs: String(section === 'Abstract' ? current.abstract : section === 'Title' ? current.title : ''),
+                      editor: details?.lastEditedBy || current.lastEditedBy || 'Another contributor',
+                      server: current,
+                    },
+                  }
+                : item,
+            ),
+            saveStatus: 'saved',
+          });
+          return;
+        }
+      }
+      set({ saveStatus: error instanceof ApiError && error.status === 0 ? 'offline' : 'idle' });
+    }
+  };
 
-  attachLabsSource: (draftId, item) => {
-    const draft = get().drafts.find((entry) => entry.id === draftId);
-    if (!draft) return;
-    if (draft.labsSources.some((source) => source.id === item.id)) return;
-    get().updateDraft(draftId, {
-      labsSources: [
-        ...draft.labsSources,
-        {
-          id: item.id,
-          title: item.title,
-          source: item.source,
-          license: item.license,
-          originalUrl: item.originalUrl,
-        },
-      ],
-    });
-  },
+  const uploadFile = async (
+    id: string,
+    file: { name: string; uri: string; size?: number; mimeType?: string },
+    kind: 'main_pdf' | 'supporting',
+  ) => {
+    set({ saveStatus: 'saving' });
+    try {
+      const contentType = kind === 'main_pdf' ? 'application/pdf' : file.mimeType || 'application/octet-stream';
+      let size = file.size ?? 0;
+      if (!size) {
+        const blob = await (await fetch(file.uri)).blob();
+        size = blob.size;
+      }
+      const upload = await api<{ fileId: string; upload: { url: string; headers: Record<string, string> } }>(
+        `/drafts/${id}/files/upload-url`,
+        { method: 'POST', body: { fileName: file.name, contentType, sizeBytes: Math.max(1, size), kind } },
+      );
+      await uploadToSignedUrl(upload.upload.url, file.uri, contentType, upload.upload.headers);
+      const completed = await api<{ draft: Draft }>(`/drafts/${id}/files/${upload.fileId}/complete`, { method: 'POST' });
+      set({ drafts: replaceDraft(get().drafts, completed.draft), saveStatus: 'saved' });
+      showSuccess(kind === 'main_pdf' ? 'Main PDF uploaded successfully.' : 'Supporting file uploaded successfully.');
+    } catch (error) {
+      set({ saveStatus: error instanceof ApiError && error.status === 0 ? 'offline' : 'idle', loadError: error instanceof Error ? error.message : 'Upload failed.' });
+      throw error;
+    }
+  };
 
-  publishDraft: (id) => {
-    const draft = get().drafts.find((item) => item.id === id);
-    if (!draft || !isReadyToPublish(draft) || !draft.mainPdf) return null;
-    const paperId = nextId('paper');
-    const paper: PublishedPaper = {
-      id: paperId,
-      title: draft.title,
-      abstract: draft.abstract,
-      field: draft.field,
-      tags: draft.tags,
-      authors: draft.members
-        .filter((member) => member.creditAccepted)
-        .map((member) => ({
-          id: member.userId,
-          name: member.name,
-          university: member.university,
-          initials: member.initials,
-        })),
-      publishedAt: 'Dec 19, 2026',
-      views: 0,
-      saves: 0,
-      comments: 0,
-      files: [draft.mainPdf, ...draft.supportingFiles],
-      pdfPages: [draft.title, draft.abstract, 'Published from BagBox. This is the in-app reader preview of the PDF.'],
-      ownerId: draft.ownerId,
-      hasDataset: draft.labsSources.length > 0 || draft.supportingFiles.length > 0,
-    };
-    set({
-      papers: [paper, ...get().papers],
-      drafts: get().drafts.map((item) => (item.id === id ? { ...item, status: 'published' } : item)),
-      notifications: [
-        {
-          id: nextId('note'),
-          title: 'Paper published',
-          body: `${draft.title} is now live in Discover.`,
-          createdAt: 'just now',
-          read: false,
-          href: `/discover/${paperId}`,
-        },
-        ...get().notifications,
-      ],
-    });
-    return paperId;
-  },
+  return {
+    themePreference: 'light',
+    papers: [],
+    drafts: [],
+    invites: [],
+    labs: [],
+    comments: [],
+    notifications: [],
+    saved: [],
+    notificationPrefs: { invites: true, comments: true, product: false, saves: true },
+    saveStatus: 'saved',
+    bagboxTab: 'mine',
+    fields: [],
+    labsTopics: ['All topics'],
+    authors: {},
+    authorPapers: {},
+    loading: false,
+    loadError: null,
+    labsDegraded: false,
 
-  unpublishPaper: (paperId) => {
-    set({
-      papers: get().papers.filter((paper) => paper.id !== paperId),
-    });
-  },
+    loadPublicData: async () => {
+      const [papers, labs, fields] = await Promise.all([
+        api<{ items: PublishedPaper[] }>('/research?limit=50'),
+        api<{ items: LabsItem[]; topics: string[]; degraded: boolean }>('/labs/items?limit=50'),
+        api<{ fields: string[] }>('/fields'),
+      ]);
+      set({
+        papers: papers.items,
+        labs: labs.items,
+        labsDegraded: labs.degraded,
+        labsTopics: ['All topics', ...labs.topics.filter((topic) => topic !== 'All topics')],
+        fields: ['All', ...fields.fields],
+      });
+    },
 
-  resolveConflict: (draftId, choice) => {
-    const draft = get().drafts.find((item) => item.id === draftId);
-    if (!draft?.conflict) return;
-    get().updateDraft(draftId, {
-      abstract: choice === 'mine' ? draft.conflict.mine : draft.conflict.theirs,
-      conflict: undefined,
-    });
-  },
+    loadPrivateData: async () => {
+      if (!signedIn()) {
+        get().resetPrivateData();
+        return;
+      }
+      const [drafts, invites, notifications, saved, prefs] = await Promise.all([
+        api<{ items: Draft[] }>('/drafts'),
+        api<{ items: Invitation[] }>('/invitations'),
+        api<{ items: NotificationItem[] }>('/notifications'),
+        api<{ items: SavedItem[] }>('/bookmarks'),
+        api<{ preferences: NotificationPrefs }>('/notifications/preferences'),
+      ]);
+      set({
+        drafts: drafts.items,
+        invites: invites.items,
+        notifications: notifications.items,
+        saved: saved.items,
+        notificationPrefs: { ...get().notificationPrefs, ...prefs.preferences },
+      });
+      const commentLists = await Promise.all(
+        get().papers.map((paper) =>
+          api<{ items: CommentItem[] }>(`/research/${paper.id}/comments`)
+            .then((result) => result.items)
+            .catch(() => [] as CommentItem[]),
+        ),
+      );
+      set({ comments: commentLists.flat() });
+    },
 
-  inviteContributor: (draftId, query, role) => {
-    const draft = get().drafts.find((item) => item.id === draftId);
-    if (!draft) return;
-    const invite: Invitation = {
-      id: nextId('invite'),
-      draftId,
-      draftTitle: draft.title || 'Untitled draft',
-      fromName: 'You',
-      fromUniversity: '',
-      toEmail: query,
-      role,
-      permissions: PRESET_PERMISSIONS[role],
-      status: 'pending',
-      direction: 'sent',
-      createdAt: 'just now',
-    };
-    set({ invites: [invite, ...get().invites] });
-  },
+    loadAll: async () => {
+      set({ loading: true, loadError: null });
+      try {
+        await get().loadPublicData();
+        await get().loadPrivateData();
+        set({ loading: false });
+      } catch (error) {
+        set({ loading: false, loadError: error instanceof Error ? error.message : 'Could not load data.' });
+      }
+    },
 
-  updateMember: (draftId, userId, role, permissions) => {
-    set({
-      drafts: get().drafts.map((draft) =>
-        draft.id !== draftId
-          ? draft
-          : {
-              ...draft,
-              members: draft.members.map((member) =>
-                member.userId === userId ? { ...member, role, permissions } : member,
-              ),
-            },
-      ),
-    });
-  },
+    resetPrivateData: () => set({ drafts: [], invites: [], notifications: [], saved: [] }),
 
-  removeMember: (draftId, userId) => {
-    set({
-      drafts: get().drafts.map((draft) =>
-        draft.id !== draftId
-          ? draft
-          : { ...draft, members: draft.members.filter((member) => member.userId !== userId) },
-      ),
-    });
-  },
+    loadPaper: async (paperId) => {
+      try {
+        const result = await api<{ paper: PublishedPaper }>(`/research/${paperId}`);
+        set({ papers: [result.paper, ...get().papers.filter((paper) => paper.id !== paperId)] });
+        await get().loadComments(paperId);
+      } catch {
+        // The detail screen shows its unavailable state when the paper cannot be loaded.
+      }
+    },
 
-  respondInvite: (id, status) => {
-    const invite = get().invites.find((item) => item.id === id);
-    set({
-      invites: get().invites.map((item) => (item.id === id ? { ...item, status } : item)),
-    });
-    if (status === 'accepted' && invite) {
-      const existing = get().drafts.find((draft) => draft.id === invite.draftId);
-      if (existing) {
+    loadComments: async (paperId) => {
+      const result = await api<{ items: CommentItem[] }>(`/research/${paperId}/comments`);
+      set({ comments: [...get().comments.filter((comment) => comment.paperId !== paperId), ...result.items] });
+    },
+
+    loadDraft: async (id) => {
+      const result = await api<{ draft: Draft }>(`/drafts/${id}`);
+      set({ drafts: replaceDraft(get().drafts, result.draft) });
+    },
+
+    loadLabsItem: async (id) => {
+      const result = await api<{ item: LabsItem }>(`/labs/items/${id}`);
+      set({ labs: [result.item, ...get().labs.filter((item) => item.id !== id)] });
+    },
+
+    loadAuthor: async (id) => {
+      const result = await api<{ user: Profile; papers: PublishedPaper[] }>(`/profiles/${id}`);
+      set({
+        authors: { ...get().authors, [id]: result.user },
+        authorPapers: { ...get().authorPapers, [id]: result.papers },
+      });
+    },
+
+    searchLabs: async (query) => {
+      const params = query.trim() ? `?q=${encodeURIComponent(query.trim())}&limit=50` : '?limit=50';
+      const result = await api<{ items: LabsItem[]; degraded: boolean }>(`/labs/items${params}`);
+      const others = query.trim() ? get().labs.filter((item) => !result.items.some((next) => next.id === item.id)) : [];
+      set({ labs: [...result.items, ...others], labsDegraded: result.degraded });
+    },
+
+    setThemePreference: (themePreference) => set({ themePreference }),
+    setBagboxTab: (bagboxTab) => set({ bagboxTab }),
+    setSaveStatus: (saveStatus) => set({ saveStatus }),
+
+    toggleSavePaper: async (paperId) => {
+      const exists = get().saved.some((item) => item.id === paperId);
+      const paper = get().papers.find((item) => item.id === paperId);
+      set({
+        saved: exists
+          ? get().saved.filter((item) => item.id !== paperId)
+          : paper
+            ? [
+                {
+                  id: paper.id,
+                  kind: 'paper',
+                  title: paper.title,
+                  subtitle: `${paper.authors[0]?.name ?? ''} · ${paper.authors[0]?.university ?? ''}`,
+                },
+                ...get().saved,
+              ]
+            : get().saved,
+      });
+      try {
+        await api(`/bookmarks/research/${paperId}`, { method: exists ? 'DELETE' : 'PUT' });
+        showSuccess(exists ? 'Removed from saved items.' : 'Paper saved successfully.');
+      } catch {
+        const saved = await api<{ items: SavedItem[] }>('/bookmarks').catch(() => null);
+        if (saved) set({ saved: saved.items });
+      }
+    },
+
+    toggleSaveLabs: async (labsId) => {
+      const exists = get().saved.some((item) => item.id === labsId);
+      const item = get().labs.find((entry) => entry.id === labsId);
+      if (!exists && item) {
         set({
-          drafts: get().drafts.map((draft) =>
-            draft.id === invite.draftId ? { ...draft, sharedWithMe: true } : draft,
-          ),
+          saved: [{ id: item.id, kind: 'labs', title: item.title, subtitle: `${item.source} · ${item.license}` }, ...get().saved],
         });
       }
-    }
-  },
+      try {
+        await api(`/bookmarks/labs/${labsId}`, { method: exists ? 'DELETE' : 'PUT' });
+        showSuccess(exists ? 'Removed from saved items.' : 'Labs item saved successfully.');
+      } finally {
+        const saved = await api<{ items: SavedItem[] }>('/bookmarks').catch(() => null);
+        if (saved) set({ saved: saved.items });
+      }
+    },
 
-  revokeInvite: (id) =>
-    set({
-      invites: get().invites.map((item) => (item.id === id ? { ...item, status: 'revoked' } : item)),
-    }),
+    isSaved: (id) => get().saved.some((item) => item.id === id),
 
-  acceptCredit: (draftId, userId) => {
-    set({
-      drafts: get().drafts.map((draft) =>
-        draft.id !== draftId
-          ? draft
-          : {
-              ...draft,
-              members: draft.members.map((member) =>
-                member.userId === userId ? { ...member, creditAccepted: true } : member,
-              ),
-            },
-      ),
-    });
-  },
+    addComment: async (paperId, body, _author, _university, _initials, parentId) => {
+      await api(`/research/${paperId}/comments`, { method: 'POST', body: { body, parentId } });
+      await get().loadComments(paperId);
+      set({
+        papers: get().papers.map((paper) => (paper.id === paperId ? { ...paper, comments: paper.comments + 1 } : paper)),
+      });
+      showSuccess(parentId ? 'Reply posted successfully.' : 'Comment posted successfully.');
+    },
 
-  markNotificationRead: (id) =>
-    set({
-      notifications: get().notifications.map((item) => (item.id === id ? { ...item, read: true } : item)),
-    }),
+    likeComment: async (id) => {
+      const result = await api<{ liked: boolean; likes: number }>(`/comments/${id}/like`, { method: 'POST' });
+      set({ comments: get().comments.map((comment) => (comment.id === id ? { ...comment, likes: result.likes } : comment)) });
+    },
 
-  markAllNotificationsRead: () =>
-    set({
-      notifications: get().notifications.map((item) => ({ ...item, read: true })),
-    }),
+    createDraft: async () => {
+      const result = await api<{ draft: Draft }>('/drafts', { method: 'POST', body: {} });
+      set({ drafts: [result.draft, ...get().drafts] });
+      showSuccess('New draft created.');
+      return result.draft.id;
+    },
 
-  setNotificationPref: (key, value) =>
-    set({ notificationPrefs: { ...get().notificationPrefs, [key]: value } }),
+    updateDraft: (id, patch) => {
+      set({
+        saveStatus: 'saving',
+        drafts: get().drafts.map((draft) => {
+          if (draft.id !== id) return draft;
+          const next = { ...draft, ...patch, lastEditedAt: 'just now' };
+          if (next.status === 'draft' || next.status === 'ready') next.status = isReadyToPublish(next) ? 'ready' : 'draft';
+          return next;
+        }),
+      });
+      pendingPatches.set(id, { ...(pendingPatches.get(id) ?? {}), ...editablePatch(patch) } as Partial<Draft>);
+      const existing = saveTimers.get(id);
+      if (existing) clearTimeout(existing);
+      saveTimers.set(
+        id,
+        setTimeout(() => {
+          saveTimers.delete(id);
+          void flushDraft(id);
+        }, 700),
+      );
+    },
 
-  reportContent: () => {
-    set({
-      notifications: [
-        {
-          id: nextId('note'),
-          title: 'Report received',
-          body: 'Thanks. Moderators will review this item.',
-          createdAt: 'just now',
-          read: false,
-          href: '/notifications',
-        },
-        ...get().notifications,
-      ],
-    });
-  },
-}));
+    attachMainPdf: (id, file) => uploadFile(id, file, 'main_pdf'),
+    addSupportingFile: (id, file) => uploadFile(id, file, 'supporting'),
+
+    attachLabsSource: async (draftId, item) => {
+      const result = await api<{ draft: Draft }>(`/drafts/${draftId}/sources`, {
+        method: 'POST',
+        body: { labsItemId: item.id },
+      });
+      set({ drafts: replaceDraft(get().drafts, result.draft) });
+      showSuccess('Labs source added to your draft.');
+    },
+
+    publishDraft: async (id) => {
+      for (const [draftId, timer] of saveTimers) {
+        clearTimeout(timer);
+        saveTimers.delete(draftId);
+        await flushDraft(draftId);
+      }
+      const draft = get().drafts.find((item) => item.id === id);
+      if (!draft || !isReadyToPublish(draft) || !draft.mainPdf) return null;
+      const result = await api<{ id: string }>(`/drafts/${id}/publish`, {
+        method: 'POST',
+        headers: { 'Idempotency-Key': `publish-${id}-${draft.version}` },
+      });
+      await Promise.all([get().loadPublicData(), get().loadPrivateData()]);
+      showSuccess('Paper published successfully.');
+      return result.id;
+    },
+
+    unpublishPaper: async (paperId) => {
+      await api(`/research/${paperId}/unpublish`, { method: 'POST' });
+      set({ papers: get().papers.filter((paper) => paper.id !== paperId) });
+      await get().loadPrivateData();
+      showSuccess('Paper unpublished. It is back in your drafts.');
+    },
+
+    resolveConflict: (draftId, choice) => {
+      const draft = get().drafts.find((item) => item.id === draftId);
+      if (!draft?.conflict) return;
+      const server = draft.conflict.server;
+      if (choice === 'theirs' && server) {
+        set({ drafts: get().drafts.map((item) => (item.id === draftId ? { ...server, conflict: undefined } : item)) });
+        showSuccess('Edit conflict resolved.');
+        return;
+      }
+      const patch: Partial<Draft> =
+        draft.conflict.section === 'Title' ? { title: draft.conflict.mine } : { abstract: draft.conflict.mine };
+      set({
+        drafts: get().drafts.map((item) =>
+          item.id === draftId ? { ...(server ?? item), ...item, version: server?.version ?? item.version, conflict: undefined } : item,
+        ),
+      });
+      get().updateDraft(draftId, patch);
+      showSuccess('Edit conflict resolved.');
+    },
+
+    inviteContributor: async (draftId, query, role) => {
+      await api(`/drafts/${draftId}/invitations`, { method: 'POST', body: { invitee: query, role } });
+      const invites = await api<{ items: Invitation[] }>('/invitations');
+      set({ invites: invites.items });
+      showSuccess('Invitation sent successfully.');
+    },
+
+    updateMember: async (draftId, userId, role, permissions) => {
+      const result = await api<{ draft: Draft }>(`/drafts/${draftId}/members/${userId}`, {
+        method: 'PATCH',
+        body: { role, permissions },
+      });
+      if (result.draft) set({ drafts: replaceDraft(get().drafts, result.draft) });
+      showSuccess('Contributor permissions updated.');
+    },
+
+    removeMember: async (draftId, userId) => {
+      await api(`/drafts/${draftId}/members/${userId}`, { method: 'DELETE' });
+      await get().loadDraft(draftId);
+      showSuccess('Contributor removed from the draft.');
+    },
+
+    respondInvite: async (id, status) => {
+      await api(`/invitations/${id}/${status === 'accepted' ? 'accept' : 'decline'}`, { method: 'POST' });
+      await get().loadPrivateData();
+      showSuccess(status === 'accepted' ? 'Invitation accepted successfully.' : 'Invitation declined.');
+    },
+
+    revokeInvite: async (id) => {
+      await api(`/invitations/${id}/revoke`, { method: 'POST' });
+      const invites = await api<{ items: Invitation[] }>('/invitations');
+      set({ invites: invites.items });
+      showSuccess('Invitation revoked.');
+    },
+
+    acceptCredit: async (draftId, userId) => {
+      const currentUser = useSessionStore.getState().user;
+      if (currentUser?.id !== userId) {
+        set({ loadError: 'Each contributor accepts their own author credit from their account.' });
+        return;
+      }
+      const result = await api<{ draft: Draft }>(`/drafts/${draftId}/credit`, {
+        method: 'POST',
+        body: { decision: 'accepted' },
+      });
+      set({ drafts: replaceDraft(get().drafts, result.draft) });
+      showSuccess('Author credit accepted successfully.');
+    },
+
+    markNotificationRead: async (id) => {
+      set({ notifications: get().notifications.map((item) => (item.id === id ? { ...item, read: true } : item)) });
+      await api(`/notifications/${id}/read`, { method: 'POST' }).catch(() => undefined);
+    },
+
+    markAllNotificationsRead: async () => {
+      set({ notifications: get().notifications.map((item) => ({ ...item, read: true })) });
+      await api('/notifications/read-all', { method: 'POST' }).catch(() => undefined);
+    },
+
+    setNotificationPref: async (key, value) => {
+      set({ notificationPrefs: { ...get().notificationPrefs, [key]: value } });
+      await api('/notifications/preferences', { method: 'PATCH', body: { [key]: value } }).catch(() => undefined);
+    },
+
+    reportContent: async (targetId, reason) => {
+      await api('/reports', { method: 'POST', body: { targetType: 'research', targetId, reason } });
+      const notifications = await api<{ items: NotificationItem[] }>('/notifications');
+      set({ notifications: notifications.items });
+      showSuccess('Report submitted successfully.');
+    },
+
+    getFileUrl: async (paperId, fileId, purpose) => {
+      if (purpose === 'download') {
+        const result = await api<{ url: string }>(`/research/${paperId}/files/${fileId}/download`, { method: 'POST' });
+        return result.url;
+      }
+      const result = await api<{ url: string }>(`/research/${paperId}/files/${fileId}/view`);
+      return result.url;
+    },
+  };
+});

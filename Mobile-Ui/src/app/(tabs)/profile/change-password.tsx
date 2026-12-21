@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/ThemeProvider';
+import { useSessionStore } from '@/store/session-store';
 import { spacing, type } from '@/theme/tokens';
 
 export default function ChangePasswordScreen() {
@@ -13,6 +14,8 @@ export default function ChangePasswordScreen() {
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState('');
+  const changePassword = useSessionStore((s) => s.changePassword);
 
   const dark = scheme === 'dark';
   const page = dark ? '#0D0D0D' : '#FFFFFF';
@@ -41,6 +44,9 @@ export default function ChangePasswordScreen() {
         <PasswordField label="New password" value={next} onChangeText={setNext} ink={ink} muted={muted} line={line} field={field} fonts={fonts} />
         <PasswordField label="Confirm new password" value={confirm} onChangeText={setConfirm} ink={ink} muted={muted} line={line} field={field} fonts={fonts} />
         <Text style={{ fontFamily: fonts.body, fontSize: type.caption, color: muted }}>Use at least 8 characters.</Text>
+        {error ? (
+          <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: ink }}>{error}</Text>
+        ) : null}
         {saved ? (
           <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: ink }}>Password updated.</Text>
         ) : null}
@@ -48,11 +54,18 @@ export default function ChangePasswordScreen() {
           accessibilityRole="button"
           accessibilityLabel="Save password"
           disabled={!valid}
-          onPress={() => {
-            setSaved(true);
-            setCurrent('');
-            setNext('');
-            setConfirm('');
+          onPress={async () => {
+            setError('');
+            try {
+              await changePassword(current, next);
+              setSaved(true);
+              setCurrent('');
+              setNext('');
+              setConfirm('');
+            } catch (failure) {
+              setSaved(false);
+              setError(failure instanceof Error ? failure.message : 'Could not update the password.');
+            }
           }}
           style={({ pressed }) => ({
             minHeight: spacing.touch,

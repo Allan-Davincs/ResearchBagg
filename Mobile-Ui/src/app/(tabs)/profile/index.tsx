@@ -8,7 +8,7 @@ import { Image } from 'expo-image';
 
 import { SettingsPopup } from '@/components/settings-popup';
 import { EmptyState } from '@/components/ui/primitives';
-import { writeSession } from '@/lib/storage';
+import { AppSheet } from '@/components/ui/sheet';
 import { useAppStore } from '@/store/app-store';
 import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -22,6 +22,11 @@ export default function MyProfileScreen() {
   const papers = useAppStore((s) => s.papers);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+  const deleteAccount = useSessionStore((s) => s.deleteAccount);
+  const updateProfile = useSessionStore((s) => s.updateProfile);
   const [tagDraft, setTagDraft] = useState('');
   const [addingTag, setAddingTag] = useState(false);
 
@@ -86,9 +91,7 @@ export default function MyProfileScreen() {
     : [...new Set([...mine.flatMap((draft) => draft.tags), ...published.flatMap((paper) => paper.tags)])];
 
   const saveTags = async (nextTags: string[]) => {
-    const next = { ...user, tags: nextTags };
-    useSessionStore.setState({ user: next });
-    await writeSession(JSON.stringify({ status: 'signedIn', user: next, profileComplete: true }));
+    await updateProfile({ tags: nextTags });
   };
 
   const addTag = async () => {
@@ -323,10 +326,7 @@ export default function MyProfileScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Delete account"
-            onPress={async () => {
-              await logout();
-              router.replace('/(auth)/welcome');
-            }}
+            onPress={() => setDeleteOpen(true)}
             style={styles.activity}>
             <Ionicons name="trash-outline" size={20} color={ink} />
             <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: type.body, color: ink }}>Delete account</Text>
@@ -334,6 +334,48 @@ export default function MyProfileScreen() {
         </View>
       </ScrollView>
       <SettingsPopup visible={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <AppSheet visible={deleteOpen} title="Delete account" onClose={() => setDeleteOpen(false)}>
+        <Text style={{ fontFamily: fonts.body, fontSize: type.body, color: muted }}>
+          Your profile and private drafts will be removed. Published research stays available and shows the author as a deleted account.
+          Enter your password to confirm. Google accounts without a password can leave this empty.
+        </Text>
+        <TextInput
+          value={deletePassword}
+          onChangeText={setDeletePassword}
+          secureTextEntry
+          autoCapitalize="none"
+          placeholder="Current password"
+          accessibilityLabel="Current password"
+          placeholderTextColor={muted}
+          style={{
+            minHeight: spacing.touch,
+            borderWidth: 1,
+            borderColor: line,
+            borderRadius: 10,
+            paddingHorizontal: spacing.md,
+            color: ink,
+            backgroundColor: card,
+            fontFamily: fonts.body,
+          }}
+        />
+        {deleteError ? <Text style={{ fontFamily: fonts.body, color: ink }}>{deleteError}</Text> : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Confirm account deletion"
+          onPress={async () => {
+            setDeleteError('');
+            try {
+              await deleteAccount(deletePassword || undefined);
+              setDeleteOpen(false);
+              router.replace('/(auth)/welcome');
+            } catch (failure) {
+              setDeleteError(failure instanceof Error ? failure.message : 'Could not delete the account.');
+            }
+          }}
+          style={{ minHeight: spacing.touch, borderRadius: 12, borderWidth: 1, borderColor: line, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontFamily: fonts.bodySemi, color: ink }}>Delete my account</Text>
+        </Pressable>
+      </AppSheet>
     </SafeAreaView>
   );
 }

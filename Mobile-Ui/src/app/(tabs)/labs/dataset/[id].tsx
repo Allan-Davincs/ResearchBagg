@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,6 +23,10 @@ export default function DatasetDetailScreen() {
   const { colors } = useTheme();
   const [attrOpen, setAttrOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
+  const loadLabsItem = useAppStore((s) => s.loadLabsItem);
+  useEffect(() => {
+    if (id && !item) void loadLabsItem(id).catch(() => undefined);
+  }, [id, item, loadLabsItem]);
 
   if (!item) {
     return (

@@ -7,7 +7,9 @@ import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { GuestGateSheet } from '@/components/guest-gate';
+import { SuccessToast } from '@/components/success-toast';
 import { useSessionStore } from '@/store/session-store';
+import { useAppStore } from '@/store/app-store';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync();
@@ -18,10 +20,18 @@ function RootNavigator() {
   const { colors, scheme, fontsLoaded } = useTheme();
   const hydrate = useSessionStore((s) => s.hydrate);
   const status = useSessionStore((s) => s.status);
+  const loadAll = useAppStore((s) => s.loadAll);
+  const resetPrivateData = useAppStore((s) => s.resetPrivateData);
 
   useEffect(() => {
     hydrate();
   }, [hydrate]);
+
+  useEffect(() => {
+    if (status === 'booting') return;
+    if (status !== 'signedIn') resetPrivateData();
+    void loadAll();
+  }, [status, loadAll, resetPrivateData]);
 
   useEffect(() => {
     if (fontsLoaded && status !== 'booting') {
@@ -49,6 +59,7 @@ function RootNavigator() {
         <Stack.Screen name="authors/[id]" />
       </Stack>
       <GuestGateSheet />
+      <SuccessToast />
     </>
   );
 }

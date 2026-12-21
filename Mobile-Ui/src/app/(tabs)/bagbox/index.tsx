@@ -85,8 +85,8 @@ export default function BagboxHomeScreen() {
     );
   }
 
-  const startDraft = () => {
-    const id = createDraft(user.id, user.name);
+  const startDraft = async () => {
+    const id = await createDraft(user.id, user.name);
     router.push(`/bagbox/draft/${id}`);
   };
 

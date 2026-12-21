@@ -13,6 +13,7 @@ import { SharePaperSheet } from '@/components/share-paper-sheet';
 import { Avatar } from '@/components/ui/badges';
 import { AppSheet } from '@/components/ui/sheet';
 import { Body, Button, Chip, EmptyState, IconButton, Label, Screen, Title } from '@/components/ui/primitives';
+import { downloadPdf } from '@/lib/download-pdf';
 import { useAppStore } from '@/store/app-store';
 import { useSessionStore } from '@/store/session-store';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -33,6 +34,7 @@ export default function ResearchDetailScreen() {
   const addComment = useAppStore((s) => s.addComment);
   const likeComment = useAppStore((s) => s.likeComment);
   const reportContent = useAppStore((s) => s.reportContent);
+  const getFileUrl = useAppStore((s) => s.getFileUrl);
   const user = useSessionStore((s) => s.user);
   const status = useSessionStore((s) => s.status);
   const protect = useProtectedAction();
@@ -41,6 +43,11 @@ export default function ResearchDetailScreen() {
   const [draft, setDraft] = useState('');
   const [replyTo, setReplyTo] = useState<CommentItem | null>(null);
   const composerRef = useRef<TextInput>(null);
+
+  const loadPaper = useAppStore((s) => s.loadPaper);
+  useEffect(() => {
+    if (paperId) void loadPaper(paperId);
+  }, [paperId, loadPaper]);
 
   const roots = commentItems.filter((item) => !item.parentId);
   const repliesFor = (id: string) => commentItems.filter((item) => item.parentId === id);
@@ -131,7 +138,11 @@ export default function ResearchDetailScreen() {
               icon: 'download-outline',
               onPress: () =>
                 protect({ type: 'download', targetId: paper.id, returnTo: `/discover/${paper.id}` }, () => {
-                  router.push(`/pdf/${paper.id}`);
+                  const file = paper.files.find((item) => item.kind === 'pdf');
+                  if (!file) return;
+                  void getFileUrl(paper.id, file.id, 'download')
+                    .then((url) => downloadPdf(url, file.name))
+                    .catch(() => undefined);
                 }),
             },
             {

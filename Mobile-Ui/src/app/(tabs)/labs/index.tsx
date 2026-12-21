@@ -6,7 +6,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { BrowseHeader } from '@/components/app-header';
 import { LabsCard } from '@/components/cards';
 import { Body, Chip, EmptyState, Screen } from '@/components/ui/primitives';
-import { LABS_TOPICS } from '@/data/seed';
 import { useAppStore } from '@/store/app-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
@@ -14,6 +13,7 @@ import type { LabsKind } from '@/types/models';
 
 export default function LabsHomeScreen() {
   const labs = useAppStore((s) => s.labs);
+  const LABS_TOPICS = useAppStore((s) => s.labsTopics);
   const { colors } = useTheme();
   const [kind, setKind] = useState<LabsKind>('dataset');
   const [topic, setTopic] = useState('All topics');

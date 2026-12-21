@@ -2,7 +2,7 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 
 export type SessionStatus = 'booting' | 'signedOut' | 'guest' | 'signedIn';
 
-export type DraftStatus = 'draft' | 'ready' | 'published';
+export type DraftStatus = 'draft' | 'ready' | 'published' | 'archived' | 'hidden';
 
 export type RolePreset = 'owner' | 'viewer' | 'editor' | 'admin';
 
@@ -53,6 +53,7 @@ export interface Profile {
   website?: string;
   photoUri?: string;
   profilePublic?: boolean;
+  profileComplete?: boolean;
 }
 
 export interface AuthorRef {
@@ -103,6 +104,7 @@ export interface DraftMember {
   role: RolePreset;
   permissions: Permissions;
   creditAccepted: boolean;
+  creditStatus?: 'pending' | 'accepted' | 'declined';
 }
 
 export interface Draft {
@@ -129,6 +131,7 @@ export interface Draft {
     mine: string;
     theirs: string;
     editor: string;
+    server?: Draft;
   };
 }
 

@@ -68,13 +68,32 @@ CREATE POLICY profile_photos_access ON profile_photos FOR ALL
   USING (app_is_system() OR user_id = app_current_user_id() OR upload_status = 'uploaded')
   WITH CHECK (app_is_system() OR user_id = app_current_user_id());
 
+-- Policies on research check the row's own columns directly. A helper function that queries
+-- research again cannot see a row that is being inserted, which would reject INSERT ... RETURNING.
+CREATE OR REPLACE FUNCTION app_is_accepted_member(target uuid, permission text) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM research_members m
+    WHERE m.research_id = target
+      AND m.user_id = app_current_user_id()
+      AND m.status = 'accepted'
+      AND coalesce((m.permissions->>permission)::boolean, false)
+  )
+$$;
+
 CREATE POLICY research_read ON research FOR SELECT
-  USING (app_is_system() OR app_can_read_research(id));
+  USING (
+    app_is_system()
+    OR owner_id = app_current_user_id()
+    OR (deleted_at IS NULL AND status = 'published' AND hidden_at IS NULL)
+    OR (deleted_at IS NULL AND app_is_accepted_member(id, 'read'))
+    OR app_is_staff(ARRAY['moderator'])
+  );
 CREATE POLICY research_insert ON research FOR INSERT
   WITH CHECK (app_is_system() OR owner_id = app_current_user_id());
 CREATE POLICY research_update ON research FOR UPDATE
-  USING (app_is_system() OR app_has_research_permission(id, 'write') OR owner_id = app_current_user_id() OR app_has_research_permission(id, 'publish') OR app_is_staff(ARRAY['moderator']))
-  WITH CHECK (app_is_system() OR app_has_research_permission(id, 'write') OR owner_id = app_current_user_id() OR app_has_research_permission(id, 'publish') OR app_is_staff(ARRAY['moderator']));
+  USING (app_is_system() OR owner_id = app_current_user_id() OR app_is_accepted_member(id, 'write') OR app_is_accepted_member(id, 'publish') OR app_is_staff(ARRAY['moderator']))
+  WITH CHECK (app_is_system() OR owner_id = app_current_user_id() OR app_is_accepted_member(id, 'write') OR app_is_accepted_member(id, 'publish') OR app_is_staff(ARRAY['moderator']));
 CREATE POLICY research_delete ON research FOR DELETE
   USING (app_is_system() OR owner_id = app_current_user_id());
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -9,7 +9,6 @@ import { BagboxSidebar } from '@/components/bagbox-sidebar';
 import { AvatarStack } from '@/components/ui/badges';
 import { AppSheet } from '@/components/ui/sheet';
 import { EmptyState, Screen } from '@/components/ui/primitives';
-import { FIELDS } from '@/data/seed';
 import { getReadiness, isReadyToPublish, missingReadiness } from '@/lib/readiness';
 import { useAppStore } from '@/store/app-store';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -19,6 +18,7 @@ export default function DraftWorkspaceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, fonts, scheme } = useTheme();
   const draft = useAppStore((s) => s.drafts.find((item) => item.id === id));
+  const FIELDS = useAppStore((s) => s.fields);
   const saveStatus = useAppStore((s) => s.saveStatus);
   const updateDraft = useAppStore((s) => s.updateDraft);
   const attachMainPdf = useAppStore((s) => s.attachMainPdf);
@@ -30,6 +30,11 @@ export default function DraftWorkspaceScreen() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [tag, setTag] = useState('');
   const [missing, setMissing] = useState<string[]>([]);
+  const loadDraft = useAppStore((s) => s.loadDraft);
+  const loadError = useAppStore((s) => s.loadError);
+  useEffect(() => {
+    if (id) void loadDraft(id).catch(() => undefined);
+  }, [id, loadDraft]);
 
   const ink = colors.onSurface;
   const muted = colors.onSurfaceVariant;
@@ -55,7 +60,7 @@ export default function DraftWorkspaceScreen() {
     const result = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true });
     if (result.canceled || !result.assets[0]) return;
     const file = result.assets[0];
-    attachMainPdf(draft.id, file.name, `${Math.max(1, Math.round((file.size ?? 1200000) / 1024))} KB`);
+    await attachMainPdf(draft.id, { name: file.name, uri: file.uri, size: file.size, mimeType: file.mimeType }).catch(() => undefined);
   };
 
   const addTag = () => {
@@ -294,6 +299,9 @@ export default function DraftWorkspaceScreen() {
         </ScrollView>
 
         <View style={[styles.footer, { backgroundColor: page }]}>
+          {loadError ? (
+            <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.error }}>{loadError}</Text>
+          ) : null}
           {missing.length > 0 ? (
             <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.error }}>Still needed: {missing.join(', ')}</Text>
           ) : null}
@@ -325,7 +333,8 @@ export default function DraftWorkspaceScreen() {
           onPress={async () => {
             const result = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
             if (result.canceled || !result.assets[0]) return;
-            addSupportingFile(draft.id, result.assets[0].name, 'local file');
+            const file = result.assets[0];
+            await addSupportingFile(draft.id, { name: file.name, uri: file.uri, size: file.size, mimeType: file.mimeType }).catch(() => undefined);
             setFilesOpen(false);
           }}
           style={[styles.publish, { backgroundColor: ink }]}>

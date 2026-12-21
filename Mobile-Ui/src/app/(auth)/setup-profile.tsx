@@ -27,8 +27,8 @@ export default function SetupProfileScreen() {
 
   const finish = async (skip = false) => {
     await completeProfile({
-      university: skip ? 'University not set' : university || 'University of Dar es Salaam',
-      program: skip ? 'Program not set' : program || 'Research methods',
+      university: skip ? '' : university.trim(),
+      program: skip ? '' : program.trim(),
       year,
       level,
     });

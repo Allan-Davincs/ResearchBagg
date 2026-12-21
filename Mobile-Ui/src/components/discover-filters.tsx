@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { AppSheet } from '@/components/ui/sheet';
 import { Button, Chip } from '@/components/ui/primitives';
-import { FIELDS } from '@/data/seed';
+import { useAppStore } from '@/store/app-store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing, type } from '@/theme/tokens';
 
@@ -70,6 +70,7 @@ export function DiscoverFilterSheet({
   onClose: () => void;
 }) {
   const { colors, fonts } = useTheme();
+  const FIELDS = useAppStore((s) => s.fields);
   return (
     <AppSheet visible={visible} title="Filter catalogue" onClose={onClose}>
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: type.caption, color: colors.onSurfaceVariant }}>

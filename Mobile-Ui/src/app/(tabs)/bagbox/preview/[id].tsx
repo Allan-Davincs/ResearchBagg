@@ -15,6 +15,7 @@ export default function PreviewScreen() {
   const publishDraft = useAppStore((s) => s.publishDraft);
   const { colors } = useTheme();
   const [confirm, setConfirm] = useState(false);
+  const [publishError, setPublishError] = useState('');
 
   if (!draft) {
     return (
@@ -42,6 +43,7 @@ export default function PreviewScreen() {
         </Card>
         <Label>Abstract</Label>
         <Body muted>{draft.abstract}</Body>
+        {publishError ? <Body>{publishError}</Body> : null}
         <Button label="Publish paper" onPress={() => setConfirm(true)} />
       </ScrollView>
       <AppSheet visible={confirm} title="Publish confirmation" onClose={() => setConfirm(false)}>
@@ -50,10 +52,15 @@ export default function PreviewScreen() {
         </Body>
         <Button
           label="Publish now"
-          onPress={() => {
-            const paperId = publishDraft(draft.id);
-            setConfirm(false);
-            if (paperId) router.replace(`/discover/${paperId}`);
+          onPress={async () => {
+            try {
+              const paperId = await publishDraft(draft.id);
+              setConfirm(false);
+              if (paperId) router.replace(`/discover/${paperId}`);
+            } catch (error) {
+              setConfirm(false);
+              setPublishError(error instanceof Error ? error.message : 'Publishing failed. Try again.');
+            }
           }}
         />
         <Button label="Keep editing" variant="secondary" onPress={() => setConfirm(false)} />

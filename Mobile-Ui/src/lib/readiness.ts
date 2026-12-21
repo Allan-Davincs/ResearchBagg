@@ -8,7 +8,7 @@ export interface ReadinessItem {
 
 export function getReadiness(draft: Draft): ReadinessItem[] {
   const unresolvedCredits = draft.members.filter(
-    (member) => member.role !== 'owner' && !member.creditAccepted,
+    (member) => member.role !== 'owner' && (member.creditStatus ? member.creditStatus === 'pending' : !member.creditAccepted),
   );
 
   return [

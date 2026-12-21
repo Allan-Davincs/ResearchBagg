@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,6 +14,14 @@ export default function LabsSearchScreen() {
   const labs = useAppStore((s) => s.labs);
   const [query, setQuery] = useState('');
   const [license, setLicense] = useState('All');
+  const searchLabs = useAppStore((s) => s.searchLabs);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void searchLabs(query).catch(() => undefined);
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [query, searchLabs]);
 
   const results = useMemo(
     () =>

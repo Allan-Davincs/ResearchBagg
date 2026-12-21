@@ -26,6 +26,36 @@ export interface Database extends Queryable {
   close(): Promise<void>;
 }
 
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+interface ActiveTransaction {
+  tx: Queryable;
+  context: RequestContext;
+}
+
+const activeTransaction = new AsyncLocalStorage<ActiveTransaction>();
+
+/**
+ * Runs nested work on the transaction that is already open, so a call inside a
+ * transaction does not wait for a second connection or change isolation.
+ * When the nested work needs system access, system mode is enabled for that work only.
+ */
+async function runNested<T>(active: ActiveTransaction, context: RequestContext, work: (tx: Queryable) => Promise<T>) {
+  const needsSystem = Boolean(context.system) && !active.context.system;
+  if (needsSystem) {
+    await active.tx.query("SELECT set_config('app.system', 'on', true)");
+  }
+  try {
+    return await activeTransaction.run({ tx: active.tx, context: needsSystem ? { ...active.context, system: true } : active.context }, () =>
+      work(active.tx),
+    );
+  } finally {
+    if (needsSystem) {
+      await active.tx.query("SELECT set_config('app.system', 'off', true)").catch(() => undefined);
+    }
+  }
+}
+
 async function applyContext(tx: Queryable, context: RequestContext) {
   await tx.query('SET LOCAL ROLE researchbag_api');
   await tx.query("SELECT set_config('app.user_id', $1, true)", [context.userId ?? '']);
@@ -53,6 +83,8 @@ export class PgDatabase implements Database {
   }
 
   async withContext<T>(context: RequestContext, work: (tx: Queryable) => Promise<T>): Promise<T> {
+    const active = activeTransaction.getStore();
+    if (active) return runNested(active, context, work);
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
@@ -63,7 +95,7 @@ export class PgDatabase implements Database {
         },
       };
       await applyContext(tx, context);
-      const value = await work(tx);
+      const value = await activeTransaction.run({ tx, context }, () => work(tx));
       await client.query('COMMIT');
       return value;
     } catch (error) {
@@ -112,6 +144,8 @@ export class PgliteDatabase implements Database {
   }
 
   withContext<T>(context: RequestContext, work: (tx: Queryable) => Promise<T>): Promise<T> {
+    const active = activeTransaction.getStore();
+    if (active) return runNested(active, context, work);
     return this.serialize(async () => {
       await this.client.query('BEGIN');
       const tx: Queryable = {
@@ -122,7 +156,7 @@ export class PgliteDatabase implements Database {
       };
       try {
         await applyContext(tx, context);
-        const value = await work(tx);
+        const value = await activeTransaction.run({ tx, context }, () => work(tx));
         await this.client.query('COMMIT');
         return value;
       } catch (error) {

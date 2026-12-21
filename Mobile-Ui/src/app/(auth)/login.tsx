@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { router } from 'expo-router';
 
 import {
@@ -9,24 +9,47 @@ import {
   AuthGlassFooter,
   AuthGlassGoogleButton,
   AuthGlassScreen,
-  AuthGlassTextButton,
   AuthGlassTitle,
+  AuthGlassHint,
 } from '@/components/auth-glass';
 import { useSessionStore } from '@/store/session-store';
+import { useGoogleSignIn } from '@/lib/google-auth';
 
 export default function LoginScreen() {
   const login = useSessionStore((s) => s.login);
-  const loginDemo = useSessionStore((s) => s.loginDemo);
+  const authError = useSessionStore((s) => s.authError);
   const consumePendingAction = useSessionStore((s) => s.consumePendingAction);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
+  const [busy, setBusy] = useState(false);
 
-  const finish = async (demo = false) => {
-    if (demo) await loginDemo();
-    else await login(email.trim());
+  const goNext = useCallback(() => {
     const pending = consumePendingAction();
+    const user = useSessionStore.getState().user;
+    if (user && !user.profileComplete) {
+      router.replace('/(auth)/setup-profile');
+      return;
+    }
     router.replace((pending?.returnTo as never) || '/(tabs)/discover');
+  }, [consumePendingAction]);
+
+  const google = useGoogleSignIn(goNext);
+
+  const finish = async () => {
+    setBusy(true);
+    try {
+      const result = await login(email.trim(), password);
+      if (result === 'verify') {
+        router.push('/(auth)/verify-email');
+        return;
+      }
+      goNext();
+    } catch {
+      // The error message is shown below the form.
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -56,12 +79,12 @@ export default function LoginScreen() {
       />
       <AuthGlassButton
         label="Log in"
-        disabled={!email.includes('@') || password.length < 8}
-        onPress={() => finish(false)}
+        disabled={busy || email.trim().length < 3 || password.length < 8}
+        onPress={() => finish()}
       />
+      {authError ? <AuthGlassHint>{authError}</AuthGlassHint> : null}
       <AuthGlassDivider />
-      <AuthGlassGoogleButton label="Sign in with Google" onPress={() => finish(true)} />
-      <AuthGlassTextButton label="Use demo account" onPress={() => finish(true)} />
+      <AuthGlassGoogleButton label="Sign in with Google" onPress={() => void google.prompt()} />
       <AuthGlassFooter
         prompt="Need an account?"
         actionLabel="Create account"

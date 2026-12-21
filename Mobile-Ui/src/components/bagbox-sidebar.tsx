@@ -98,8 +98,8 @@ export function BagboxSidebar({
     router.push(href as never);
   };
 
-  const startDraft = () => {
-    const id = createDraft(user.id, user.name);
+  const startDraft = async () => {
+    const id = await createDraft(user.id, user.name);
     onClose?.();
     router.push(`/bagbox/draft/${id}`);
   };
