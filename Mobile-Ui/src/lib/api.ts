@@ -5,8 +5,8 @@ import { clearSession, readSession, writeSession } from './storage';
 const configuredUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
 
 function defaultApiUrl() {
-  if (Platform.OS === 'android') return 'http://10.0.2.2:4000/api/v1';
-  return 'http://localhost:4000/api/v1';
+  if (Platform.OS === 'android') return 'http://10.0.2.2/api/v1';
+  return 'http://localhost/api/v1';
 }
 
 export const API_URL = (configuredUrl || defaultApiUrl()).replace(/\/$/, '');
